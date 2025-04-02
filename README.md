@@ -22,12 +22,16 @@ Used to guide business model and identify and refine problem to solve.
 
 
 ### [Documents](Documents)
+Files related to documentation like business model, test cards, learning cards, etc.
 
 
 ### [Prototypes](Prototypes)
+Executable and testable iterations of our app.
 
 
 ### [Meetings](Meetings)
+Record of meetings and their contents.
 
 
-### (Code)
+### [Code](Code)
+Source code of final product.
