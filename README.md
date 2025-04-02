@@ -46,4 +46,4 @@ Source code of final product.
 
 ## Assessment Files
 
-- **[Business Model Canvas 1: Testing the Problem](Documents/Iteration_1/iteration1.md)**
+- **[Business Model Canvas 1: Testing the Problem](Documents/Iteration_1/Business_Model_Canvas_1.md)**
