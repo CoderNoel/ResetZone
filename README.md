@@ -16,7 +16,7 @@
 
 ## File Structure
 
-### [Interviews](Interviews/)
+### [Interviews](Interviews)
 One-on-one Q&A interactions with samples from target audience (University Students).
 Used to guide business model and identify and refine problem to solve.
 
@@ -24,10 +24,10 @@ Used to guide business model and identify and refine problem to solve.
 ### [Documents](Documents)
 
 
-### [Prototypes]
+### [Prototypes](Prototypes)
 
 
-### [Meetings]
+### [Meetings](Meetings)
 
 
-### [Code]
+### (Code)
