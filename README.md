@@ -11,3 +11,23 @@
 | **Junpei Zhao**                   | `Masonzhao11`     | s4876184@student.uq.edu.au                 |
 | **Muhammad Aniq Idris Bin Ahmad** | `Idris79x`        | muhammadaniqidris.binahmad@student.uq.edu.au |
 | **Jose Leoncio**                  | `reonse`          | j.leoncio@student.uq.edu.au                |
+
+
+
+## File Structure
+
+### Interviews
+One-on-one Q&A interactions with samples from target audience (University Students).
+Used to guide business model and identify and refine problem to solve.
+
+
+### Documents
+
+
+### Prototypes
+
+
+### Meetings
+
+
+### Code
