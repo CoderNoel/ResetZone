@@ -1,4 +1,4 @@
-# 📁 Iteration_1 – Business Model Canvas 1: Testing the Problem
+# 📁 Iteration 1 – Business Model Canvas 1: Testing the Problem
 
 This folder contains all deliverables for **Iteration 1** of our COMP1100 team project. The focus of this stage was on identifying and validating the core problem, customer segments, and key hypotheses through early research and experimentation.
 
