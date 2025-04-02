@@ -33,16 +33,11 @@ Used to guide business model and identify and refine problem to solve.
 Files related to documentation like [Business Model Canvas](Documents/Iteration_1/business_model_canvas_1.md), [Test Cards](Documents/Iteration_1/Test_Cards.md), [Learning Cards](Documents/Iteration_1/Learning_Cards.md), etc.
 
 
-### [Prototypes](Prototypes)
-Executable and testable iterations of our app.
+### [Prototypes](Prototypes) <img alt="Coming Soon" src="https://img.shields.io/badge/status-coming--soon-lightgrey" />
+Executable and testable iterations of our app. This section will be expanded in Iteration 2 and 3.
 
-
-### [Meetings](Meetings)
-Summary of meetings conducted, decisions made and their contents.
-
-
-### [Code](Code)
-Source code of final product.
+### [Code](Code) <img alt="Coming Soon" src="https://img.shields.io/badge/status-coming--soon-lightgrey" />
+Source code for our final product, which will be developed in later stages.
 
 ## Assessment Files
 
