@@ -22,7 +22,7 @@ Used to guide business model and identify and refine problem to solve.
 
 
 ### [Documents](Documents)
-Files related to documentation like business model, test cards, learning cards, etc.
+Files related to documentation like [business model](Documents/Iteration_1/business_model_canvas.md), [test cards](Documents/Iteration_1/test_cards.md), [learning cards](Documents/Iteration_1/learning_cards.md), etc.
 
 
 ### [Prototypes](Prototypes)
