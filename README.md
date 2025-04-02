@@ -16,7 +16,7 @@
 
 ## File Structure
 
-### Interviews
+### [Interviews](Interviews/)
 One-on-one Q&A interactions with samples from target audience (University Students).
 Used to guide business model and identify and refine problem to solve.
 
