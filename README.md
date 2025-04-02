@@ -1,3 +1,11 @@
+<p align="center">
+  <img src="Mockups/product_logo.png" alt="ResetZone Logo" width="150"/>
+</p>
+
+<h1 align="center">ResetZone</h1>
+
+<p align="center">Helping students reclaim their time, one mindful pause at a time.</p>
+
 # Wed_2pm_Team_02
 
 ## Team Backbenchers
@@ -22,7 +30,7 @@ Used to guide business model and identify and refine problem to solve.
 
 
 ### [Documents](Documents)
-Files related to documentation like [business model](Documents/Iteration_1/business_model_canvas.md), [test cards](Documents/Iteration_1/test_cards.md), [learning cards](Documents/Iteration_1/learning_cards.md), etc.
+Files related to documentation like [Business Model Canvas](Documents/Iteration_1/business_model_canvas_1.md), [Test Cards](Documents/Iteration_1/Test_Cards.md), [Learning Cards](Documents/Iteration_1/Learning_Cards.md), etc.
 
 
 ### [Prototypes](Prototypes)
@@ -30,8 +38,12 @@ Executable and testable iterations of our app.
 
 
 ### [Meetings](Meetings)
-Record of meetings and their contents.
+Summary of meetings conducted, decisions made and their contents.
 
 
 ### [Code](Code)
 Source code of final product.
+
+## Assessment Files
+
+- **[Business Model Canvas 1: Testing the Problem](Documents/Iteration_1/iteration1.md)**
