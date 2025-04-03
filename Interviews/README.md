@@ -1,14 +1,26 @@
 # Interviews
-This directory contains all interviews conducted by each member throughout development.
-The interviews are organised by iteration.
 
-## Iteration 1
-- Period: First 4 weeks of development.
-- Prioritised understanding University sudents' perspectives and views on social media and screen time.
-- Hypotheses created from findings and another round of interviews was conducted regarding students' opinions of these potential solutions.
+This directory contains all interviews conducted by each team member throughout the development process.  
+The interviews are organized by iteration and phase.
 
-## Iteration 2
-- Period: Week 5 to Week 6 of development.
-- Refined Hypotheses after completing the interviews conducted based on General Hypotheses
-- Made test cards and derived new interview questions.
-- Conducted the second batch of interviews based on Refined Hypotheses.
+---
+
+## 📘 Iteration 1 – User Discovery & Problem Validation
+
+### 🔹 Phase 1: Initial Discovery
+- **Period:** Weeks 1–4  
+- **Focus:** Understanding university students' behaviors, struggles, and perspectives on social media usage and screen time.  
+- **Outcome:** Hypotheses were generated based on patterns found in user feedback. These informed early solution concepts.
+
+### 🔹 Phase 2: Hypothesis Testing
+- **Period:** Weeks 5–6  
+- **Focus:** Refinement of hypotheses derived from Phase 1.  
+- **Actions Taken:**  
+  - Created [General Hypotheses](../Documents/Iteration_1/General_Hypotheses.md)  
+  - Formulated new [Test Cards](../Documents/Iteration_1/Test_Cards.md)  
+  - Developed additional [Interview Questions](../Documents/Iteration_1/Interview_Questions.md)  
+- **Outcome:** Interviews conducted during this phase helped validate/refute refined assumptions and prepare for MVP design.
+
+---
+
+> Each team member’s interview notes are stored in their respective subfolders in [Iteration 1](../Interviews/Iteration_1/).
