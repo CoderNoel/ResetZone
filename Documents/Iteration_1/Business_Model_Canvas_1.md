@@ -122,7 +122,6 @@ These tests not only validated core assumptions but helped us avoid early featur
 ## Appendices
 - Interview transcripts with notes and anonymised responses.
 - Test cards and corresponding learning cards.
-- Prototype wireframe screenshots from Figma.
 - Summary of key feedback trends and refinements.
 
 ---
