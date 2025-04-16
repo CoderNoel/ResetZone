@@ -15,10 +15,10 @@
 | **Name**                          | **Student ID** | **GitHub Handle** | **Email**                                  |
 |-----------------------------------|----------------|-------------------|--------------------------------------------|
 | **Noel Karayampully**             | 48422819       | `CoderNoel`       | n.karayampully@student.uq.edu.edu          |
-| **Junde Wu**                      | s4908837       | `Junde-W`         | s4908837@student.uq.edu.au                 |
-| **Junpei Zhao**                   | s4876184       | `Masonzhao11`     | s4876184@student.uq.edu.au                 |
+| **Junde Wu**                      | 49088379       | `Junde-W`         | s4908837@student.uq.edu.au                 |
+| **Junpei Zhao**                   | 48761844       | `Masonzhao11`     | s4876184@student.uq.edu.au                 |
 | **Muhammad Aniq Idris Bin Ahmad** | 49234596       | `Idris79x`        | muhammadaniqidris.binahmad@student.uq.edu.au |
-| **Jose Leoncio**                  | sXXXXXXX       | `reonse`          | j.leoncio@student.uq.edu.au                |
+| **Jose Leoncio**                  | 48104955       | `reonse`          | j.leoncio@student.uq.edu.au                |
 
 
 
