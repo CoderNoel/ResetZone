@@ -127,10 +127,12 @@ From our interviews, it is clear that users value **flexibility**, **transparenc
 ## 🔗 Appendix & Next Steps
 
 You can navigate the rest of our submission here:
-- 📄 [Value Proposition Canvas (v2)](./value_proposition_canvas_2.md)
-- 🧪 [Test Cards](./test_cards.md)
-- 📚 [Learning Cards](./learning_cards.md)
-- ⚙️ [Minimum Viable Product Overview](./mvp.md)
+- 📄 [Value Proposition Canvas (v2)](./Value_Proposition_Canvas-2.md)
+- 🧪 [Test Cards - General](./Test_Cards_General.md)
+- 📚 [Learning Cards - General](./Learning_Cards_General.md)
+- ⚙️ [Minimum Viable Product Overview](./MVP_Features.md)
+- 🧪 [Test Cards - MVP](./Test_Cards_MVP.md)
+- 📚 [Learning Cards - MVP](./Learning_Cards_MVP.md)
 
 ---
 
