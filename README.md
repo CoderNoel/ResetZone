@@ -43,6 +43,9 @@ Organized into:
 ### [Prototypes](Prototypes)  
 Early wireframes, mockups, and user interface sketches tested during Iteration 2.
 
+- Includes a hand-drawn [Sketch.pdf](Prototypes/Sketch.pdf) created during our studio brainstorming session.
+- This early draft helped us shape the structure for screens like **Home**, **Leaderboard**, and **Your Stats**, which were later tested with users to inform MVP design.
+
 ---
 
 ### [Code](Code) <img alt="Coming Soon" src="https://img.shields.io/badge/status-coming--soon-lightgrey" />  
