@@ -10,8 +10,6 @@
 
 ## Team Backbenchers
 
-
-
 | **Name**                          | **Student ID** | **GitHub Handle** | **Email**                                  |
 |-----------------------------------|----------------|-------------------|--------------------------------------------|
 | **Noel Karayampully**             | 48422819       | `CoderNoel`       | n.karayampully@student.uq.edu.edu          |
@@ -20,25 +18,59 @@
 | **Muhammad Aniq Idris Bin Ahmad** | 49234596       | `Idris79x`        | muhammadaniqidris.binahmad@student.uq.edu.au |
 | **Jose Leoncio**                  | 48104955       | `reonse`          | j.leoncio@student.uq.edu.au                |
 
+---
 
+## 📁 File Structure
 
-## File Structure
+### [Interviews](Interviews)  
+Transcripts and notes from user interviews conducted across both iterations.  
+Used to validate/refine hypotheses and guide MVP design.
 
-### [Interviews](Interviews)
-One-on-one Q&A interactions with samples from target audience (University Students).
-Used to guide business model and identify and refine problem to solve.
+- [Iteration 1 Interviews](Interviews/Iteration_1)
+- [Iteration 2 Interviews](Interviews/Iteration_2)
 
+---
 
-### [Documents](Documents)
-Files related to documentation like [Business Model Canvas](Documents/Iteration_1/business_model_canvas_1.md), [Test Cards](Documents/Iteration_1/Test_Cards.md), [Learning Cards](Documents/Iteration_1/Learning_Cards.md), etc.
+### [Documents](Documents)  
+All documentation related to our business model canvas, test cards, learning cards, MVP, and hypotheses.  
+Organized into:
 
+- [Iteration 1 – Testing the Problem](Documents/Iteration_1)
+- [Iteration 2 – Testing the Solution](Documents/Iteration_2)
 
-### [Prototypes](Prototypes)
-Executable and testable iterations of our app. This section will be expanded in Iteration 2 and 3.
+---
 
-### [Code](Code) <img alt="Coming Soon" src="https://img.shields.io/badge/status-coming--soon-lightgrey" />
-Source code for our final product, which will be developed in later stages.
+### [Prototypes](Prototypes)  
+Early wireframes, mockups, and user interface sketches tested during Iteration 2.
 
-## Assessment Files
+---
 
-- **[Business Model Canvas 1: Testing the Problem](Documents/Iteration_1/Business_Model_Canvas_1.md)**
+### [Code](Code) <img alt="Coming Soon" src="https://img.shields.io/badge/status-coming--soon-lightgrey" />  
+Source code for ResetZone app (to be developed in Iteration 3).
+
+---
+
+## 📑 Assessment Files
+
+### ✅ Iteration 1: Business Model Canvas 1 – *Testing the Problem*
+- [Business Model Canvas](Documents/Iteration_1/Business_Model_Canvas_1.md)
+- [Test Cards](Documents/Iteration_1/Test_Cards.md)
+- [Learning Cards](Documents/Iteration_1/Learning_Cards.md)
+- [General Hypotheses](Documents/Iteration_1/General_Hypotheses.md)
+- [Interview Questions](Documents/Iteration_1/Interview_Questions.md)
+- [Market Analysis](Documents/Iteration_1/Market_Analysis_and_Competitors.md)
+
+---
+
+### ✅ Iteration 2: Business Model Canvas 2 – *Testing the Solution*
+- [Business Model Canvas](Documents/Iteration_2/Business_Model_Canvas_2.md)
+- [Value Proposition Canvas](Documents/Iteration_2/Value_Proposition_Canvas-2.md)
+- [Test Cards – General](Documents/Iteration_2/Test_Cards_General.md)
+- [Learning Cards – General](Documents/Iteration_2/Learning_Cards_General.md)
+- [Minimum Viable Product](Documents/Iteration_2/MVP_Features.md)
+- [Test Cards – MVP](Documents/Iteration_2/Test_Cards_MVP.md)
+- [Learning Cards – MVP](Documents/Iteration_2/Learning_Cards_MVP.md)
+
+---
+
+> This repository captures our full design thinking journey — from understanding the problem space to testing real solutions grounded in feedback.
