@@ -16,7 +16,7 @@ Focused on **testing the problem**: this folder contains all documents related t
 
 ---
 
-## 🔹 Iteration_2/ *(coming soon)*
+## 🔹 Iteration_2/ 
 Will shift focus toward **developing and testing potential solutions**, including MVP feature design and user feedback on early interactions.
 
 ---
