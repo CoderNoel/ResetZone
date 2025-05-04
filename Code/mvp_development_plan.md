@@ -23,7 +23,7 @@ This document provides a detailed technical guide for building the ResetZone MVP
   1. Create a Firebase project in the Firebase Console.
   2. Enable Firestore Database and Authentication (email/password or anonymous).
   3. Install Firebase SDK: `npm install firebase`.
-  4. Configure Firebase in the project by creating a `firebaseConfig.js` file.
+  4. Configure Firebase in the project by creating a `firebase.js` file.
 
 ### **Version Control**
 - Use GitHub for version control.
@@ -31,13 +31,20 @@ This document provides a detailed technical guide for building the ResetZone MVP
   - `main` branch for stable releases.
   - Feature-specific branches (e.g., `feature/timer`, `feature/leaderboard`).
 
+### **Tech Stack**
+| Layer          | Technology                          | Notes                                   |
+|----------------|-----------------------------------|-----------------------------------------|
+| Frontend       | React Native (Expo)                | Cross-platform mobile app                |
+| Backend        | Firebase (Firestore, Auth)         | Real-time database and authentication   |
+| Local Storage  | AsyncStorage (or SecureStore)      | Caches user preferences (e.g. hobby tags) |
+
 ---
 
 ## 2. Folder Structure
 
 Organize the project for clarity and scalability:
 ```
-ResetZone/
+Code/
 ├── src/
 │   ├── components/       # Reusable UI components
 │   ├── screens/          # Screens (Home, Timer, Stats, etc.)
@@ -45,7 +52,7 @@ ResetZone/
 │   ├── utils/            # Utility functions
 │   ├── assets/           # Images, icons, etc.
 │   └── App.js            # Main entry point
-├── firebaseConfig.js     # Firebase configuration
+├── firebase.js           # Firebase configuration and services
 ├── package.json          # Project dependencies
 └── README.md             # Project documentation
 ```
@@ -113,8 +120,11 @@ ResetZone/
 ## 5. Deployment
 
 ### **Expo Deployment**
-- Build the app for testing: `expo build`.
-- Share the app using Expo Go for internal testing.
+Use EAS for testing builds:
+- Install EAS CLI: `npm install -g eas-cli`
+- Configure EAS: `eas build:configure`
+- Build preview: `npx eas build -p android` or `-p ios`
+- For development: `npx expo start --dev-client`
 
 ### **Final Deployment**
 - Publish the app to Google Play Store and Apple App Store:
@@ -135,3 +145,4 @@ ResetZone/
 - Focus on delivering a functional MVP with the core features.
 - Use feedback from user testing to refine the app.
 - Prioritize simplicity and usability in all features.
+- Discuss and finalize development timeline (weekly breakdown) with the team in upcoming meetings.
