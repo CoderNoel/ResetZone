@@ -1,6 +1,6 @@
 # Technical Development Plan for ResetZone MVP 
 
-### *(Draft)* - This document will be further updated later on as the work progresses.
+> ***(Draft)*** - This document will be further updated later on as the work progresses.
 
 ## Overview
 This document provides a detailed technical guide for building the ResetZone MVP. It focuses on the coding and implementation aspects, ensuring that by following these steps, the team will have a functional MVP that aligns with the project's goals. The plan is structured to cover everything from setting up the development environment to implementing core features and deploying the app.
