@@ -17,15 +17,16 @@ This folder contains the source code for **ResetZone**, the MVP application bein
 
 ```
 Code/
-├── assets/               # Icons, illustrations, and static files
-├── components/           # Reusable UI elements (e.g., Timer, NudgeCard)
-├── context/              # Global context providers (e.g., AuthContext)
-├── firebase.js           # Firebase configuration and service exports
-├── screens/              # Main app screens (Home, Stats, Leaderboard, Settings)
-├── services/             # Firestore handlers, local storage utilities
-├── utils/                # Helper functions (formatting, validation)
-├── App.js                # Entry point of the app
-├── readme.md             # You are here!
+├── src/
+│   ├── components/       # Reusable UI components
+│   ├── screens/          # Screens (Home, Timer, Stats, etc.)
+│   ├── services/         # Firebase and other service integrations
+│   ├── utils/            # Utility functions
+│   ├── assets/           # Images, icons, etc.
+│   └── App.js            # Main entry point
+├── firebase.js           # Firebase configuration and services
+├── package.json          # Project dependencies
+└── README.md             # Project documentation (you are here!)
 ```
 
 ---
