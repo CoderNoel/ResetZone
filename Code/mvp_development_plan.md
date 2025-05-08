@@ -46,15 +46,16 @@ Organize the project for clarity and scalability:
 ```
 Code/
 ├── src/
-│   ├── components/       # Reusable UI components
-│   ├── screens/          # Screens (Home, Timer, Stats, etc.)
-│   ├── services/         # Firebase and other service integrations
-│   ├── utils/            # Utility functions
-│   ├── assets/           # Images, icons, etc.
-│   └── App.js            # Main entry point
-├── firebase.js           # Firebase configuration and services
-├── package.json          # Project dependencies
-└── README.md             # Project documentation
+│   ├── components/           # Reusable UI components
+│   ├── screens/              # Screens (Home, Timer, Stats, etc.)
+│   ├── services/             # Firebase and other service integrations
+│   ├── utils/                # Utility functions
+│   ├── assets/               # Images, icons, etc.
+│   └── App.js                # Main entry point
+├── firebase.js               # Firebase configuration and services
+├── package.json              # Project dependencies
+├── mvp_development_plan.md   # Development plan
+└── README.md                 # Project documentation
 ```
 
 ---
