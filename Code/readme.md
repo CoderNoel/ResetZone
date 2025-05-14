@@ -13,7 +13,7 @@
 | Charts / UI | percent_indicator, fl_chart | Simple visual feedback for screen-time goals. |
 | Backend | *None for MVP* | We use mock in-memory services so user tests don't depend on credentials or network. |
 
-> 📝  We originally scoped the MVP in **React Native / Expo**. That proved slower for rapid iteration and introduced build-size constraints.  After Week 7 tutor feedback we **pivoted to Flutter**.  The old React code has been removed.
+> 📝  We originally scoped the MVP in **React Native / Expo**. That proved slower for rapid iteration and introduced build-size constraints.  After Week 11 tutor feedback we **pivoted to Flutter**.  The old React code has been removed.
 
 ---
 
