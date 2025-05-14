@@ -1,1 +1,16 @@
 .DS_Store
+
+# Flutter related
+**/build/
+.dart_tool/
+.packages
+.pub/
+.idea/
+android/.gradle/
+**/GeneratedPluginRegistrant.java
+**/*.iml
+**/ios/Flutter/Flutter.framework.dSYM
+**/xcuserdata/
+
+# Legacy src directory
+Code/src/

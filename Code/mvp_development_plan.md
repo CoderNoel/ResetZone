@@ -1,149 +1,107 @@
-# Technical Development Plan for ResetZone MVP 
+# Technical Development Plan for ResetZone MVP  
 
-> ***(Draft)*** - This document will be further updated later on as the work progresses.
-
-## Overview
-This document provides a detailed technical guide for building the ResetZone MVP. It focuses on the coding and implementation aspects, ensuring that by following these steps, the team will have a functional MVP that aligns with the project's goals. The plan is structured to cover everything from setting up the development environment to implementing core features and deploying the app.
+> **Updated (Flutter Pivot) – May 2025**
 
 ---
 
-## 1. Development Environment Setup
+## 0. Why the Pivot?
 
-### **Frontend**
-- **Framework:** React Native (Expo for rapid development and cross-platform compatibility).
-- **Steps:**
-  1. Install Node.js (LTS version).
-  2. Install Expo CLI globally: `npm install -g expo-cli`.
-  3. Initialize the project: `expo init ResetZone` (choose a blank template).
-  4. Set up a Git repository and push the initial code.
+| | Original | New |
+|---|---|---|
+| **Frontend** | ~~React Native (Expo)~~ | **Flutter 3.x** |
+| **Build / CI** | ~~EAS & Metro bundler~~ | `flutter build` (Android & iOS) |
+| **Native APIs** | Limited without ejecting | Direct via Flutter plugins |
+| **Tutor Feedback** | *"Expo is fine, but you'll iterate faster in Flutter"* | ✅ Adopted |
 
-### **Backend**
-- **Platform:** Firebase (Firestore for database, Authentication for user management).
-- **Steps:**
-  1. Create a Firebase project in the Firebase Console.
-  2. Enable Firestore Database and Authentication (email/password or anonymous).
-  3. Install Firebase SDK: `npm install firebase`.
-  4. Configure Firebase in the project by creating a `firebase.js` file.
-
-### **Version Control**
-- Use GitHub for version control.
-- Branching strategy:
-  - `main` branch for stable releases.
-  - Feature-specific branches (e.g., `feature/timer`, `feature/leaderboard`).
-
-### **Tech Stack**
-| Layer          | Technology                          | Notes                                   |
-|----------------|-----------------------------------|-----------------------------------------|
-| Frontend       | React Native (Expo)                | Cross-platform mobile app                |
-| Backend        | Firebase (Firestore, Auth)         | Real-time database and authentication   |
-| Local Storage  | AsyncStorage (or SecureStore)      | Caches user preferences (e.g. hobby tags) |
+Flutter offers hot-reload that is truly native (no JS bridge), a richer widget set, and removes the need to juggle node modules / platform eject steps.
 
 ---
 
-## 2. Folder Structure
+## 1. Development Environment
 
-Organize the project for clarity and scalability:
-```
+1. Install the Flutter SDK ≥ 3.19.  
+   `brew install --cask flutter`
+2. Enable Flutter extensions in VS Code or Android Studio.  
+3. From `Code/` run `flutter pub get`.
+4. Attach an emulator or device → `flutter run`.
+
+> ℹ️  During user-testing we will **stay on stable channel** to avoid SDK churn.
+
+---
+
+## 2. Repository Layout (Flutter)
+
+```text
 Code/
-├── src/
-│   ├── components/           # Reusable UI components
-│   ├── screens/              # Screens (Home, Timer, Stats, etc.)
-│   ├── services/             # Firebase and other service integrations
-│   ├── utils/                # Utility functions
-│   ├── assets/               # Images, icons, etc.
-│   └── App.js                # Main entry point
-├── firebase.js               # Firebase configuration and services
-├── package.json              # Project dependencies
-├── mvp_development_plan.md   # Development plan
-└── README.md                 # Project documentation
+├── lib/
+│   ├── models/            # Domain models (AppUsage, User…)
+│   ├── services/          # Mock / native plug-ins
+│   ├── screens/           # UI pages (Home, Stats, Leaderboard)
+│   ├── widgets/           # Smaller building-blocks
+│   └── main.dart          # Entry w/ Provider + BottomNav
+├── pubspec.yaml           # Dependencies
+└── ... (android/, ios/ generated outside repo, ignored)
 ```
 
----
-
-## 3. Core Features Implementation
-
-### **A. Timed Pause Interventions**
-- **Goal:** Display a non-skippable pause screen after a set duration of app usage.
-- **Steps:**
-  1. Create a `Timer` component in `src/components/`.
-  2. Use React Native's `useEffect` and `setInterval` to track time.
-  3. Trigger a modal when the timer reaches the threshold.
-  4. Store user preferences (intervals, durations) in Firestore.
-
-### **B. Smart Unlock Tasks**
-- **Goal:** Require users to complete a simple task before resuming app usage.
-- **Steps:**
-  1. Create a `Task` component in `src/components/`.
-  2. Implement a library of tasks (e.g., breathing exercises, memory challenges).
-  3. Randomly select a task and display it in the pause modal.
-  4. Track task completion in Firestore for analytics.
-
-### **C. Personalized Hobby Nudges**
-- **Goal:** Suggest offline activities based on user interests.
-- **Steps:**
-  1. Create a `HobbyNudge` component in `src/components/`.
-  2. Collect user interests during onboarding and store them in Firestore.
-  3. Use a randomizer to select and display a hobby suggestion during pauses.
-
-### **D. Stats and Leaderboards**
-- **Goal:** Display usage stats and allow users to compare with others.
-- **Steps:**
-  1. Create `StatsScreen` and `LeaderboardScreen` in `src/screens/`.
-  2. Fetch user data from Firestore and calculate weekly/daily usage.
-  3. Implement group leaderboards using Firestore collections.
-  4. Add privacy controls for users to opt-in/out of leaderboards.
-
-### **E. Privacy Settings**
-- **Goal:** Allow users to control what data is shared.
-- **Steps:**
-  1. Create a `SettingsScreen` in `src/screens/`.
-  2. Add toggles for leaderboard participation and data sharing.
-  3. Update Firestore rules to respect user preferences.
+Legacy Expo folders have been deleted to keep the repo lean.
 
 ---
 
-## 4. Testing and Debugging
+## 3. Feature Road-map
 
-### **Unit Testing**
-- Use Jest for testing React Native components.
-- Write tests for core components (Timer, Task, HobbyNudge).
-
-### **Integration Testing**
-- Test Firebase integration (data read/write, authentication).
-- Use Expo Go to test the app on physical devices.
-
-### **User Testing**
-- Conduct testing sessions with a small group of students.
-- Collect feedback on usability and feature effectiveness.
-
----
-
-## 5. Deployment
-
-### **Expo Deployment**
-Use EAS for testing builds:
-- Install EAS CLI: `npm install -g eas-cli`
-- Configure EAS: `eas build:configure`
-- Build preview: `npx eas build -p android` or `-p ios`
-- For development: `npx expo start --dev-client`
-
-### **Final Deployment**
-- Publish the app to Google Play Store and Apple App Store:
-  1. Eject from Expo if needed: `expo eject`.
-  2. Follow platform-specific guidelines for app submission.
+| Sprint | Feature | Details |
+|-------|---------|---------|
+| W8 | *Foundation* | App shell, navigation, mock screen-time service |
+| W9 | *Timed Pause* | Overlay after N-minutes (Platform-specific APIs) |
+| W10 | *Smart Unlock Tasks* | Breathing / memory mini-tasks before unlock |
+| W11 | *Personal Hobby Nudges* | Configurable interests, local JSON |
+| W12 | *Leaderboards v1* | Local mock leaderboard (no backend) |
+| W13 | *Usability Polish* | Animations, accessibility, metrics collection |
+| W11 | *Foundation* & *Timed Pause* | App shell, navigation, mock screen-time service **plus** overlay after N-minutes |
+| W12 | *Smart Unlock Tasks*, *Hobby Nudges*, *Leaderboards* | Mini-tasks before unlock, interest-based hobby suggestions, local leaderboard & basic polish |
+| W13 | *Buffer / User Testing* | Fix bugs, refine UI, gather feedback – **no new feature work** |
 
 ---
 
-## 6. Collaboration Workflow
+## 4. Implementation Notes
 
-- **Task Management:** Use Trello or GitHub Projects to track progress.
-- **Code Reviews:** Require pull requests for all feature branches.
-- **Daily Standups:** Use Microsoft Teams for quick updates.
+1. **Screen-time data** – For the MVP we inject mock data via `MockScreenTimeService`.  Post-MVP we can swap in the `screen_time` plugin (Android) & `ScreenTime` API (iOS).
+2. **State** – `ChangeNotifier` + Provider keeps the footprint tiny; we will migrate to Riverpod only if complexity grows.
+3. **Testing** –  
+   • Widget tests via `flutter_test`  
+   • Manual testing on both OSs each Friday.
+4. **Accessibility** – All tappable widgets ≥ 48 px, semantic labels added.
 
 ---
 
-## Notes
-- Focus on delivering a functional MVP with the core features.
-- Use feedback from user testing to refine the app.
-- Prioritize simplicity and usability in all features.
-- Discuss and finalize development timeline (weekly breakdown) with the team in upcoming meetings.
+## 5. Definition of Done (MVP)
+
+- ⏱️  Home screen shows live-updating total time + per-app listing.  
+- 📊  Stats screen renders a weekly bar-chart from mock data.  
+- 🏆  Leaderboard screen lists sample friends with sorted minutes.  
+- 💜  UI runs 60 fps on mid-range Android & iPhone.  
+- 🔄  Hot-reload works; build size < 30 MB (apk).
+
+---
+
+## 6. Responsibilities
+
+| Name | Areas |
+|------|-------|
+| Noel | Settings Screen, Integration of Calendar and UI Design|
+| Junde | Pause overlay + unlock tasks |
+| Junpei | Stats visuals (fl_chart) |
+| Idris | Home Screen, Integrating Daily View of App Usage and Calendar |
+| Jose | Leaderboard Screen |
+
+Weekly stand-ups every Wednesday 2 pm (studio slot).
+
+---
+
+## 7. Future-proofing
+
+Although backend is out-of-scope for the MVP, folder stubs are left so Firebase or Supabase services can drop in with minimal refactor.
+
+---
+
+*End of document.*

@@ -1,66 +1,65 @@
 # 🧠 ResetZone – MVP Source Code
 
-This folder contains the source code for **ResetZone**, the MVP application being developed as part of COMP1100 Iteration 3.
+**Cross-platform mobile MVP built with Flutter.**
 
 ---
 
-## ⚙️ Tech Stack
+## ⚙️ Tech Stack (Pivoted)
 
-- **Frontend:** React Native (with Expo)
-- **Backend:** Firebase (Firestore, Auth)
-- **Local Storage:** AsyncStorage / SecureStore
-- **Deployment:** EAS Build
+| Layer | Technology | Why? |
+|-------|------------|------|
+| Frontend | **Flutter 3 (Dart)** | Recommended by tutor for faster UI iteration, better native performance, and single code-base deployment to Android & iOS. |
+| State Management | Provider | Lightweight, built-in to Flutter ecosystem. |
+| Charts / UI | percent_indicator, fl_chart | Simple visual feedback for screen-time goals. |
+| Backend | *None for MVP* | We use mock in-memory services so user tests don't depend on credentials or network. |
+
+> 📝  We originally scoped the MVP in **React Native / Expo**. That proved slower for rapid iteration and introduced build-size constraints.  After Week 7 tutor feedback we **pivoted to Flutter**.  The old React code has been removed.
 
 ---
 
 ## 📁 Folder Structure
 
-```
+```text
 Code/
-├── src/
-│   ├── components/          # Reusable UI components
-│   ├── screens/             # Screens (Home, Timer, Stats, etc.)
-│   ├── services/            # Firebase and other service integrations
-│   ├── utils/               # Utility functions
-│   ├── assets/              # Images, icons, etc.
-│   └── App.js               # Main entry point
-├── firebase.js              # Firebase configuration and services
-├── package.json             # Project dependencies
-├── mvp_development_plan.md  # Development plan
-└── README.md                # Project documentation (you are here!)
+├── lib/                 # Flutter source code
+│   ├── models/          # Plain-Dart domain models
+│   ├── services/        # Mock data + (future) native integrations
+│   ├── screens/         # UI screens: Home, Stats, Leaderboard
+│   ├── widgets/         # Re-usable widgets (rings, cards…)
+│   └── main.dart        # App entry point
+├── pubspec.yaml         # Flutter dependencies
+├── mvp_development_plan.md
+└── README.md            # (you are here!)
 ```
+
+All legacy `src/`, `package.json`, Expo, and Firebase files have been deleted.
+
+Legacy Expo files (`src/`, `package.json`, `firebase.js`) are no longer used and are excluded from builds (see .gitignore). They remain only for historical reference.
 
 ---
 
-## 🚀 Setup Instructions
+## 🚀 Getting Started
 
-1. Clone the repository and navigate to the `Code/` directory:
+1. Install the Flutter SDK (≥3.19) – [Flutter docs](https://docs.flutter.dev/get-started/install).
+2. Navigate to this folder and fetch packages:
 
-```bash
-git clone https://github.com/COMP1100-2025-s1/Wed_2pm_Team_02.git
-cd Wed_2pm_Team_02/Code
-```
+   ```bash
+   cd Code
+   flutter pub get
+   ```
+3. Run the app on an attached simulator/device:
 
-2. Install dependencies:
-
-```bash
-npm install
-```
-
-3. Create a `.env` file for your Firebase credentials.
-
-4. Start the app:
-
-```bash
-npx expo start
-```
+   ```bash
+   flutter run
+   ```
+   Use hot-reload (`r`) to iterate quickly.
 
 ---
 
 ## 🛠️ Development Plan
 
-See [`mvp_development_plan.md`](./mvp_development_plan.md) for a detailed breakdown of features and responsibilities.
+See [`mvp_development_plan.md`](./mvp_development_plan.md) for the full breakdown of features, timeline, and responsibilities.
 
 ---
 
-> 📌 This README will be updated as we progress through development.
+> 📌  README last updated: 2025-05-14
