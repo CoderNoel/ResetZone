@@ -89,8 +89,8 @@ Legacy Expo folders have been deleted to keep the repo lean.
 | Name | Areas |
 |------|-------|
 | Noel | Settings Screen, Integration of Calendar and UI Design|
-| Junde | Pause overlay + unlock tasks |
-| Junpei | Stats visuals (fl_chart) |
+| Junde | Stats Screen |
+| Junpei | Overlay Page Design |
 | Idris | Home Screen, Integrating Daily View of App Usage and Calendar |
 | Jose | Leaderboard Screen |
 
