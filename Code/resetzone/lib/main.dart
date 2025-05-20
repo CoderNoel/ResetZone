@@ -9,6 +9,8 @@ import 'package:resetzone/screens/settings_screen.dart';
 import 'package:resetzone/services/app_usage_service.dart';
 import 'package:resetzone/services/user_preferences_service.dart';
 import 'package:resetzone/services/calendar_service.dart';
+import 'package:resetzone/services/intervention_service.dart';
+import 'package:resetzone/services/leaderboard_service.dart';
 import 'package:resetzone/theme/app_theme.dart';
 
 void main() {
@@ -32,6 +34,8 @@ class MyApp extends StatelessWidget {
         ChangeNotifierProvider(create: (_) => AppUsageService()),
         ChangeNotifierProvider(create: (_) => UserPreferencesService()),
         ChangeNotifierProvider(create: (_) => CalendarService()),
+        ChangeNotifierProvider(create: (_) => InterventionService()),
+        ChangeNotifierProvider(create: (_) => LeaderboardService()),
       ],
       child: MaterialApp(
         title: 'ResetZone',

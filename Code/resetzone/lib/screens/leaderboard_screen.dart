@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../services/leaderboard_service.dart';
 import '../widgets/leaderboard_entry_card.dart';
-import '../theme/app_theme.dart';
 import '../models/leaderboard.dart';
 
 class LeaderboardScreen extends StatefulWidget {
@@ -14,6 +13,7 @@ class LeaderboardScreen extends StatefulWidget {
 
 class _LeaderboardScreenState extends State<LeaderboardScreen> {
   String _selectedGroupId = '';
+  bool _isLoading = false;
   
   @override
   void initState() {
@@ -24,6 +24,14 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
       if (leaderboardService.groups.isNotEmpty) {
         setState(() {
           _selectedGroupId = leaderboardService.groups.first.id;
+          _isLoading = true;
+        });
+        
+        // Simulate loading delay for a smoother UX
+        Future.delayed(const Duration(milliseconds: 800), () {
+          setState(() {
+            _isLoading = false;
+          });
         });
       }
     });
@@ -44,14 +52,17 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
             Padding(
               padding: const EdgeInsets.all(16.0),
               child: Text(
-                'Leaderboard',
-                style: Theme.of(context).textTheme.displaySmall,
+                'Social',
+                style: Theme.of(context).textTheme.displaySmall?.copyWith(
+                  fontWeight: FontWeight.bold,
+                  color: colorScheme.onSurface,
+                ),
               ),
             ),
             
             // Group selector
             SizedBox(
-              height: 100,
+              height: 130,
               child: ListView.builder(
                 scrollDirection: Axis.horizontal,
                 padding: const EdgeInsets.symmetric(horizontal: 16.0),
@@ -70,26 +81,32 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
               ),
             ),
             
-            const SizedBox(height: 16),
+            const SizedBox(height: 8),
             
-            // Group description
-            if (_selectedGroupId.isNotEmpty)
+            if (_selectedGroupId.isNotEmpty && !_isLoading)
               _buildGroupDescription(
                 leaderboardService.getGroupById(_selectedGroupId)!,
               ),
             
-            const SizedBox(height: 16),
-            
             // Leaderboard entries
             Expanded(
-              child: _selectedGroupId.isNotEmpty
-                  ? _buildLeaderboardEntries(_selectedGroupId)
-                  : const Center(
-                      child: Text('Select a group to view leaderboard'),
-                    ),
+              child: _isLoading 
+                ? _buildLoadingState()
+                : _selectedGroupId.isNotEmpty
+                    ? _buildLeaderboardEntries(_selectedGroupId)
+                    : const Center(
+                        child: Text('Select a group to view leaderboard'),
+                      ),
             ),
           ],
         ),
+      ),
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: () {
+          _showInviteFriendsDialog(context);
+        },
+        icon: const Icon(Icons.group_add),
+        label: const Text('Invite Friends'),
       ),
     );
   }
@@ -101,19 +118,27 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
       onTap: () {
         setState(() {
           _selectedGroupId = group.id;
+          _isLoading = true;
+        });
+        
+        // Simulate loading delay for a smoother UX
+        Future.delayed(const Duration(milliseconds: 500), () {
+          setState(() {
+            _isLoading = false;
+          });
         });
       },
       child: Container(
-        width: 120,
-        margin: const EdgeInsets.only(right: 16),
+        width: 130,
+        margin: const EdgeInsets.only(right: 16, bottom: 8, top: 8),
         decoration: BoxDecoration(
           color: isSelected ? colorScheme.primary : Colors.white,
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(20),
           boxShadow: [
             BoxShadow(
               color: Colors.black.withOpacity(0.05),
               blurRadius: 8,
-              offset: const Offset(0, 2),
+              offset: const Offset(0, 3),
             ),
           ],
         ),
@@ -121,28 +146,38 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Container(
-              width: 40,
-              height: 40,
+              width: 48,
+              height: 48,
               decoration: BoxDecoration(
-                color: isSelected ? Colors.white.withOpacity(0.2) : colorScheme.primary.withOpacity(0.1),
+                color: isSelected 
+                    ? Colors.white.withOpacity(0.2) 
+                    : colorScheme.primary.withOpacity(0.1),
                 shape: BoxShape.circle,
               ),
               child: Icon(
                 group.isPublic ? Icons.public : Icons.group,
                 color: isSelected ? Colors.white : colorScheme.primary,
+                size: 24,
               ),
             ),
-            const SizedBox(height: 8),
-            Text(
-              group.name,
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                color: isSelected ? Colors.white : colorScheme.onSurface,
-                fontWeight: FontWeight.w600,
+            const SizedBox(height: 12),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 8.0),
+              child: Text(
+                group.name,
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 14,
+                  color: isSelected ? Colors.white : colorScheme.onSurface,
+                  fontWeight: FontWeight.w600,
+                ),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
               ),
             ),
+            const SizedBox(height: 4),
             Text(
-              '${group.memberIds.length} members',
+              '${group.memberIds.length} ${group.memberIds.length == 1 ? 'member' : 'members'}',
               style: TextStyle(
                 color: isSelected
                     ? Colors.white.withOpacity(0.8)
@@ -165,40 +200,42 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
         _showCreateGroupDialog();
       },
       child: Container(
-        width: 120,
-        margin: const EdgeInsets.only(right: 16),
+        width: 130,
+        margin: const EdgeInsets.only(right: 16, bottom: 8, top: 8),
         decoration: BoxDecoration(
           color: Colors.white,
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(20),
           border: Border.all(
             color: colorScheme.primary.withOpacity(0.3),
             width: 2,
-            style: BorderStyle.solid,
           ),
         ),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Container(
-              width: 40,
-              height: 40,
+              width: 48,
+              height: 48,
               decoration: BoxDecoration(
                 color: colorScheme.primary.withOpacity(0.1),
                 shape: BoxShape.circle,
               ),
               child: Icon(
                 Icons.add,
+                size: 24,
                 color: colorScheme.primary,
               ),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: 12),
             Text(
               'Create New',
               style: TextStyle(
+                fontSize: 14,
                 color: colorScheme.primary,
                 fontWeight: FontWeight.w600,
               ),
             ),
+            const SizedBox(height: 4),
             Text(
               'Group',
               style: TextStyle(
@@ -217,21 +254,64 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
     
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16.0),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            group.name,
-            style: Theme.of(context).textTheme.titleLarge,
+      child: Card(
+        elevation: 0,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(20),
+        ),
+        color: colorScheme.surfaceVariant.withOpacity(0.3),
+        child: Padding(
+          padding: const EdgeInsets.all(16.0),
+          child: Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Icon(
+                          group.isPublic ? Icons.public : Icons.group_outlined,
+                          size: 16,
+                          color: colorScheme.primary,
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            group.name,
+                            style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                              fontWeight: FontWeight.bold,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      group.description,
+                      style: TextStyle(
+                        color: colorScheme.onSurfaceVariant,
+                        fontSize: 14,
+                      ),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ],
+                ),
+              ),
+              if (group.creatorId != 'defaultUser')
+                TextButton(
+                  onPressed: () {
+                    // Leave group functionality
+                    _showLeaveGroupDialog(context, group);
+                  },
+                  child: const Text('Leave'),
+                ),
+            ],
           ),
-          const SizedBox(height: 4),
-          Text(
-            group.description,
-            style: TextStyle(
-              color: colorScheme.onSurfaceVariant,
-            ),
-          ),
-        ],
+        ),
       ),
     );
   }
@@ -239,28 +319,288 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
   Widget _buildLeaderboardEntries(String groupId) {
     final leaderboardService = Provider.of<LeaderboardService>(context);
     final entries = leaderboardService.getEntriesForGroup(groupId);
+    final colorScheme = Theme.of(context).colorScheme;
     
     if (entries.isEmpty) {
-      return const Center(
-        child: Text('No entries in this leaderboard yet'),
+      return Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Container(
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: colorScheme.surfaceVariant.withOpacity(0.3),
+                shape: BoxShape.circle,
+              ),
+              child: Icon(
+                Icons.emoji_events_outlined,
+                size: 48,
+                color: colorScheme.primary,
+              ),
+            ),
+            const SizedBox(height: 24),
+            Text(
+              'No entries in this leaderboard yet',
+              style: Theme.of(context).textTheme.titleMedium,
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 8),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 32.0),
+              child: Text(
+                'Invite friends to join this group and start competing',
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                  color: colorScheme.onSurfaceVariant,
+                ),
+                textAlign: TextAlign.center,
+              ),
+            ),
+            const SizedBox(height: 24),
+            FilledButton(
+              onPressed: () {
+                _showInviteFriendsDialog(context);
+              },
+              child: const Text('Invite Friends'),
+            ),
+          ],
+        ),
       );
     }
     
-    return ListView.builder(
-      padding: const EdgeInsets.only(bottom: 16),
-      itemCount: entries.length,
-      itemBuilder: (context, index) {
-        final entry = entries[index];
-        final isCurrentUser = entry.userId == 'defaultUser';
+    return Column(
+      children: [
+        // Header for the entries
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+          child: Row(
+            children: [
+              Icon(
+                Icons.emoji_events,
+                color: colorScheme.primary,
+                size: 20,
+              ),
+              const SizedBox(width: 8),
+              Text(
+                'Leaderboard',
+                style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w600,
+                  color: colorScheme.onSurface,
+                ),
+              ),
+              const Spacer(),
+              DropdownButton<String>(
+                value: 'today',
+                underline: const SizedBox(),
+                icon: const Icon(Icons.keyboard_arrow_down),
+                items: [
+                  DropdownMenuItem(
+                    value: 'today',
+                    child: Text('Today', style: TextStyle(fontSize: 14)),
+                  ),
+                  DropdownMenuItem(
+                    value: 'week',
+                    child: Text('This Week', style: TextStyle(fontSize: 14)),
+                  ),
+                  DropdownMenuItem(
+                    value: 'month',
+                    child: Text('This Month', style: TextStyle(fontSize: 14)),
+                  ),
+                ],
+                onChanged: (value) {
+                  // Update the time period for statistics
+                  // This would be implemented in a real app
+                },
+              ),
+            ],
+          ),
+        ),
         
-        return LeaderboardEntryCard(
-          entry: entry,
-          isCurrentUser: isCurrentUser,
-          onTap: () {
-            // Show user details or actions
-          },
-        );
-      },
+        // Entries list
+        Expanded(
+          child: ListView.builder(
+            padding: const EdgeInsets.only(bottom: 88), // Extra padding for FAB
+            itemCount: entries.length,
+            itemBuilder: (context, index) {
+              final entry = entries[index];
+              final isCurrentUser = entry.userId == 'defaultUser';
+              
+              return LeaderboardEntryCard(
+                entry: entry,
+                isCurrentUser: isCurrentUser,
+                onTap: () {
+                  _showUserDetailsBottomSheet(context, entry);
+                },
+              );
+            },
+          ),
+        ),
+      ],
+    );
+  }
+  
+  Widget _buildLoadingState() {
+    return Center(
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          const CircularProgressIndicator(),
+          const SizedBox(height: 24),
+          Text(
+            'Loading leaderboard...',
+            style: TextStyle(
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+              fontSize: 16,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+  
+  void _showUserDetailsBottomSheet(BuildContext context, LeaderboardEntry entry) {
+    final colorScheme = Theme.of(context).colorScheme;
+    
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (context) => Padding(
+        padding: const EdgeInsets.all(24.0),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                CircleAvatar(
+                  radius: 30,
+                  backgroundColor: colorScheme.surfaceVariant,
+                  child: Icon(
+                    Icons.person,
+                    color: colorScheme.primary,
+                    size: 30,
+                  ),
+                ),
+                const SizedBox(width: 16),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        entry.userName,
+                        style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      Text(
+                        'Rank #${entry.rank}',
+                        style: TextStyle(
+                          color: _getRankColor(entry.rank, colorScheme),
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                IconButton(
+                  onPressed: () => Navigator.pop(context),
+                  icon: const Icon(Icons.close),
+                ),
+              ],
+            ),
+            const SizedBox(height: 24),
+            _buildStatisticTile(
+              'Daily Screen Time',
+              '${entry.totalUsageMinutes} min',
+              Icons.smartphone,
+              colorScheme.tertiary,
+            ),
+            _buildStatisticTile(
+              'Daily Goal',
+              '${entry.dailyGoalMinutes} min',
+              Icons.flag,
+              colorScheme.primary,
+            ),
+            _buildStatisticTile(
+              'Streak',
+              '${entry.consecutiveDaysOnTrack} days',
+              Icons.local_fire_department,
+              colorScheme.error,
+            ),
+            const SizedBox(height: 16),
+            if (entry.userId != 'defaultUser')
+              OutlinedButton.icon(
+                onPressed: () {
+                  Navigator.pop(context);
+                  // Would implement challenge functionality in a real app
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text('Challenge sent to ${entry.userName}!'),
+                      behavior: SnackBarBehavior.floating,
+                    ),
+                  );
+                },
+                icon: const Icon(Icons.flag_outlined),
+                label: const Text('Challenge'),
+                style: OutlinedButton.styleFrom(
+                  minimumSize: const Size(double.infinity, 45),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+  
+  Widget _buildStatisticTile(
+    String title,
+    String value,
+    IconData icon,
+    Color color,
+  ) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 16.0),
+      child: Row(
+        children: [
+          Container(
+            padding: const EdgeInsets.all(10),
+            decoration: BoxDecoration(
+              color: color.withOpacity(0.1),
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: Icon(
+              icon,
+              color: color,
+              size: 20,
+            ),
+          ),
+          const SizedBox(width: 16),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: TextStyle(
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    fontSize: 14,
+                  ),
+                ),
+                Text(
+                  value,
+                  style: TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 18,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
     );
   }
   
@@ -274,17 +614,31 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
       builder: (context) {
         return StatefulBuilder(
           builder: (context, setState) {
-            return AlertDialog(
-              title: Text('Create New Group'),
-              content: SingleChildScrollView(
+            return Dialog(
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(24),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.all(24.0),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
+                    Text(
+                      'Create New Group',
+                      style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    const SizedBox(height: 20),
                     TextField(
                       controller: nameController,
                       decoration: InputDecoration(
                         labelText: 'Group Name',
                         hintText: 'e.g., Study Buddies',
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
                       ),
                     ),
                     const SizedBox(height: 16),
@@ -293,6 +647,9 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
                       decoration: InputDecoration(
                         labelText: 'Description',
                         hintText: 'e.g., Friends from university',
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
                       ),
                       maxLines: 2,
                     ),
@@ -307,49 +664,223 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
                             });
                           },
                         ),
-                        Text('Make this group public'),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'Make this group public',
+                                style: TextStyle(
+                                  fontSize: 16,
+                                ),
+                              ),
+                              Text(
+                                'Anyone can find and join this group',
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 24),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.end,
+                      children: [
+                        TextButton(
+                          onPressed: () {
+                            Navigator.of(context).pop();
+                          },
+                          child: const Text('Cancel'),
+                        ),
+                        const SizedBox(width: 16),
+                        FilledButton(
+                          onPressed: () {
+                            if (nameController.text.isNotEmpty) {
+                              final leaderboardService =
+                                  Provider.of<LeaderboardService>(context, listen: false);
+                              
+                              final newGroup = LeaderboardGroup(
+                                id: DateTime.now().millisecondsSinceEpoch.toString(),
+                                name: nameController.text,
+                                description: descriptionController.text,
+                                creatorId: 'defaultUser',
+                                isPublic: isPublic,
+                                memberIds: ['defaultUser'],
+                              );
+                              
+                              leaderboardService.addGroup(newGroup);
+                              
+                              setState(() {
+                                _selectedGroupId = newGroup.id;
+                                _isLoading = true;
+                              });
+                              
+                              Navigator.of(context).pop();
+                              
+                              // Simulate loading delay for a smoother UX
+                              Future.delayed(const Duration(milliseconds: 500), () {
+                                setState(() {
+                                  _isLoading = false;
+                                });
+                              });
+                            }
+                          },
+                          child: const Text('Create'),
+                        ),
                       ],
                     ),
                   ],
                 ),
               ),
-              actions: [
-                TextButton(
-                  onPressed: () {
-                    Navigator.of(context).pop();
-                  },
-                  child: Text('Cancel'),
-                ),
-                FilledButton(
-                  onPressed: () {
-                    if (nameController.text.isNotEmpty) {
-                      final leaderboardService =
-                          Provider.of<LeaderboardService>(context, listen: false);
-                      
-                      final newGroup = LeaderboardGroup(
-                        id: DateTime.now().millisecondsSinceEpoch.toString(),
-                        name: nameController.text,
-                        description: descriptionController.text,
-                        creatorId: 'defaultUser',
-                        isPublic: isPublic,
-                        memberIds: ['defaultUser'],
-                      );
-                      
-                      leaderboardService.addGroup(newGroup);
-                      setState(() {
-                        _selectedGroupId = newGroup.id;
-                      });
-                      
-                      Navigator.of(context).pop();
-                    }
-                  },
-                  child: Text('Create'),
-                ),
-              ],
             );
           },
         );
       },
     );
+  }
+  
+  void _showLeaveGroupDialog(BuildContext context, LeaderboardGroup group) {
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Leave Group'),
+        content: Text('Are you sure you want to leave "${group.name}"?'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () {
+              final leaderboardService = Provider.of<LeaderboardService>(context, listen: false);
+              leaderboardService.leaveGroup(group.id);
+              
+              // Select a different group if available
+              if (leaderboardService.groups.isNotEmpty) {
+                setState(() {
+                  _selectedGroupId = leaderboardService.groups.first.id;
+                });
+              } else {
+                setState(() {
+                  _selectedGroupId = '';
+                });
+              }
+              
+              Navigator.pop(context);
+              
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: Text('You left "${group.name}"'),
+                  behavior: SnackBarBehavior.floating,
+                ),
+              );
+            },
+            child: const Text('Leave'),
+          ),
+        ],
+      ),
+    );
+  }
+  
+  void _showInviteFriendsDialog(BuildContext context) {
+    showDialog(
+      context: context,
+      builder: (context) => Dialog(
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(24),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.all(24.0),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Row(
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: Theme.of(context).colorScheme.primaryContainer,
+                      shape: BoxShape.circle,
+                    ),
+                    child: Icon(
+                      Icons.share,
+                      color: Theme.of(context).colorScheme.onPrimaryContainer,
+                    ),
+                  ),
+                  const SizedBox(width: 16),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Invite Friends',
+                          style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        Text(
+                          'Share your progress with friends',
+                          style: TextStyle(
+                            color: Theme.of(context).colorScheme.onSurfaceVariant,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 24),
+              _buildInviteOption('Copy Link', Icons.link),
+              _buildInviteOption('WhatsApp', Icons.chat),
+              _buildInviteOption('Email', Icons.email),
+              _buildInviteOption('More Options', Icons.more_horiz),
+              const SizedBox(height: 8),
+              TextButton(
+                onPressed: () => Navigator.pop(context),
+                child: const Text('Cancel'),
+                style: TextButton.styleFrom(
+                  minimumSize: const Size(double.infinity, 45),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+  
+  Widget _buildInviteOption(String title, IconData icon) {
+    return ListTile(
+      leading: Icon(icon),
+      title: Text(title),
+      contentPadding: EdgeInsets.zero,
+      onTap: () {
+        Navigator.pop(context);
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Invitation link copied!'),
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+      },
+    );
+  }
+  
+  Color _getRankColor(int rank, ColorScheme colorScheme) {
+    switch (rank) {
+      case 1:
+        return const Color(0xFFFFD700); // Gold
+      case 2:
+        return const Color(0xFFC0C0C0); // Silver
+      case 3:
+        return const Color(0xFFCD7F32); // Bronze
+      default:
+        return colorScheme.primary;
+    }
   }
 } 

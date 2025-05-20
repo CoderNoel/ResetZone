@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../services/user_preferences_service.dart';
 import '../services/intervention_service.dart';
-import '../theme/app_theme.dart';
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
@@ -11,41 +10,60 @@ class SettingsScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final userPrefs = Provider.of<UserPreferencesService>(context);
     final interventionService = Provider.of<InterventionService>(context);
+    final colorScheme = Theme.of(context).colorScheme;
     
     return Scaffold(
       body: SafeArea(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
+        child: CustomScrollView(
+          slivers: [
             // Header
-            Padding(
-              padding: const EdgeInsets.all(16.0),
-              child: Text(
-                'Settings',
-                style: Theme.of(context).textTheme.displaySmall,
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.all(16.0),
+                child: Text(
+                  'Settings',
+                  style: Theme.of(context).textTheme.displaySmall?.copyWith(
+                    fontWeight: FontWeight.bold,
+                    color: colorScheme.onSurface,
+                  ),
+                ),
               ),
             ),
             
-            Expanded(
-              child: ListView(
-                children: [
-                  // User profile section
-                  _buildSectionHeader(context, 'Profile'),
+            // User profile section
+            SliverToBoxAdapter(
+              child: _buildSection(
+                context,
+                'Profile',
+                [
                   _buildProfileTile(context, userPrefs),
-                  const Divider(),
-                  
-                  // Usage goals section
-                  _buildSectionHeader(context, 'Usage Goals'),
+                ],
+              ),
+            ),
+            
+            // Usage goals section
+            SliverToBoxAdapter(
+              child: _buildSection(
+                context,
+                'Usage Goals',
+                [
                   _buildDailyGoalTile(context, userPrefs),
                   _buildPauseIntervalTile(context, interventionService),
-                  const Divider(),
-                  
-                  // Notifications section
-                  _buildSectionHeader(context, 'Notifications'),
+                ],
+              ),
+            ),
+            
+            // Notifications section
+            SliverToBoxAdapter(
+              child: _buildSection(
+                context,
+                'Notifications',
+                [
                   _buildSwitchTile(
                     context,
                     'Enable Notifications',
                     'Get reminders for breaks and usage limits',
+                    Icons.notifications,
                     userPrefs.enableNotifications,
                     (value) => userPrefs.setEnableNotifications(value),
                   ),
@@ -53,37 +71,116 @@ class SettingsScreen extends StatelessWidget {
                     context,
                     'Hobby Reminders',
                     'Get suggestions for offline activities',
+                    Icons.sports_tennis,
                     userPrefs.enableHobbyReminders,
                     (value) => userPrefs.setEnableHobbyReminders(value),
                   ),
-                  const Divider(),
-                  
-                  // Social features section
-                  _buildSectionHeader(context, 'Social Features'),
+                ],
+              ),
+            ),
+            
+            // Social features section
+            SliverToBoxAdapter(
+              child: _buildSection(
+                context,
+                'Social Features',
+                [
                   _buildSwitchTile(
                     context,
                     'Enable Leaderboards',
                     'Compare your usage with friends',
+                    Icons.leaderboard,
                     userPrefs.enableLeaderboards,
                     (value) => userPrefs.setEnableLeaderboards(value),
                   ),
-                  const Divider(),
-                  
-                  // About section
-                  _buildSectionHeader(context, 'About'),
+                ],
+              ),
+            ),
+            
+            // About section
+            SliverToBoxAdapter(
+              child: _buildSection(
+                context,
+                'About',
+                [
                   ListTile(
-                    leading: const Icon(Icons.info_outline),
+                    leading: CircleAvatar(
+                      backgroundColor: colorScheme.primaryContainer,
+                      child: Icon(
+                        Icons.info_outline,
+                        color: colorScheme.onPrimaryContainer,
+                      ),
+                    ),
                     title: const Text('About ResetZone'),
                     subtitle: const Text('v1.0.0'),
+                    trailing: Icon(Icons.chevron_right, color: colorScheme.onSurfaceVariant),
                     onTap: () {
                       _showAboutDialog(context);
                     },
                   ),
                   ListTile(
-                    leading: const Icon(Icons.privacy_tip_outlined),
+                    leading: CircleAvatar(
+                      backgroundColor: colorScheme.primaryContainer,
+                      child: Icon(
+                        Icons.privacy_tip_outlined,
+                        color: colorScheme.onPrimaryContainer,
+                      ),
+                    ),
                     title: const Text('Privacy Policy'),
+                    trailing: Icon(Icons.chevron_right, color: colorScheme.onSurfaceVariant),
                     onTap: () {
                       // Open privacy policy
+                    },
+                  ),
+                  ListTile(
+                    leading: CircleAvatar(
+                      backgroundColor: colorScheme.primaryContainer,
+                      child: Icon(
+                        Icons.help_outline,
+                        color: colorScheme.onPrimaryContainer,
+                      ),
+                    ),
+                    title: const Text('Help & Support'),
+                    trailing: Icon(Icons.chevron_right, color: colorScheme.onSurfaceVariant),
+                    onTap: () {
+                      // Open help & support
+                    },
+                  ),
+                ],
+              ),
+            ),
+            
+            // Actions section
+            SliverToBoxAdapter(
+              child: _buildSection(
+                context,
+                'Actions',
+                [
+                  _buildActionTile(
+                    context,
+                    'Export Data',
+                    'Download your usage statistics',
+                    Icons.download,
+                    colorScheme.primary,
+                    () {
+                      // Export data
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                          content: Text('Your data is being prepared for export'),
+                          behavior: SnackBarBehavior.floating,
+                        ),
+                      );
+                    },
+                  ),
+                  _buildActionTile(
+                    context,
+                    'Reset All Data',
+                    'Clear all your usage statistics and preferences',
+                    Icons.delete_outline,
+                    colorScheme.error,
+                    () {
+                      // Show delete confirmation
+                      _showResetConfirmationDialog(context);
                     },
                   ),
                   const SizedBox(height: 24),
@@ -96,49 +193,112 @@ class SettingsScreen extends StatelessWidget {
     );
   }
   
-  Widget _buildSectionHeader(BuildContext context, String title) {
+  Widget _buildSection(BuildContext context, String title, List<Widget> children) {
+    final colorScheme = Theme.of(context).colorScheme;
+    
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
-      child: Text(
-        title,
-        style: TextStyle(
-          color: AppTheme.primaryColor,
-          fontWeight: FontWeight.w600,
-          fontSize: 14,
-        ),
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
+            child: Row(
+              children: [
+                Text(
+                  title,
+                  style: TextStyle(
+                    color: colorScheme.primary,
+                    fontWeight: FontWeight.w600,
+                    fontSize: 14,
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Container(
+                    height: 1,
+                    color: colorScheme.primaryContainer,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Card(
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(20),
+            ),
+            elevation: 0,
+            color: colorScheme.surfaceVariant.withOpacity(0.3),
+            child: Column(
+              children: children,
+            ),
+          ),
+        ],
       ),
     );
   }
   
   Widget _buildProfileTile(BuildContext context, UserPreferencesService userPrefs) {
+    final colorScheme = Theme.of(context).colorScheme;
     final user = userPrefs.currentUser;
     
     return ListTile(
+      contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
       leading: CircleAvatar(
-        backgroundColor: AppTheme.primaryColor.withOpacity(0.1),
-        child: Icon(
-          Icons.person,
-          color: AppTheme.primaryColor,
+        radius: 26,
+        backgroundColor: colorScheme.primary,
+        child: Text(
+          user?.name?.substring(0, 1) ?? 'U',
+          style: const TextStyle(
+            fontSize: 20,
+            fontWeight: FontWeight.bold,
+            color: Colors.white,
+          ),
         ),
       ),
-      title: Text(user?.name ?? 'User'),
-      subtitle: Text(user?.email ?? 'user@example.com'),
-      trailing: const Icon(Icons.chevron_right),
-      onTap: () {
-        // Open profile edit screen
-      },
+      title: Text(
+        user?.name ?? 'User',
+        style: const TextStyle(
+          fontWeight: FontWeight.bold,
+          fontSize: 16,
+        ),
+      ),
+      subtitle: Text(
+        user?.email ?? 'user@example.com',
+        style: TextStyle(
+          fontSize: 14,
+          color: colorScheme.onSurfaceVariant,
+        ),
+      ),
+      trailing: FilledButton.tonal(
+        onPressed: () {
+          // Open profile edit screen
+        },
+        child: const Text('Edit'),
+      ),
     );
   }
   
   Widget _buildDailyGoalTile(BuildContext context, UserPreferencesService userPrefs) {
+    final colorScheme = Theme.of(context).colorScheme;
+    
     return ListTile(
-      leading: Icon(
-        Icons.timer_outlined,
-        color: AppTheme.primaryColor,
+      leading: CircleAvatar(
+        backgroundColor: colorScheme.primaryContainer,
+        child: Icon(
+          Icons.timer_outlined,
+          color: colorScheme.onPrimaryContainer,
+        ),
       ),
       title: const Text('Daily Usage Goal'),
-      subtitle: Text('${userPrefs.dailyUsageGoalMinutes} minutes'),
-      trailing: const Icon(Icons.chevron_right),
+      subtitle: Text(
+        '${userPrefs.dailyUsageGoalMinutes} minutes',
+        style: TextStyle(
+          color: colorScheme.primary,
+          fontWeight: FontWeight.w500,
+        ),
+      ),
+      trailing: Icon(Icons.chevron_right, color: colorScheme.onSurfaceVariant),
       onTap: () {
         _showDailyGoalDialog(context, userPrefs);
       },
@@ -146,14 +306,25 @@ class SettingsScreen extends StatelessWidget {
   }
   
   Widget _buildPauseIntervalTile(BuildContext context, InterventionService interventionService) {
+    final colorScheme = Theme.of(context).colorScheme;
+    
     return ListTile(
-      leading: Icon(
-        Icons.pause_circle_outline,
-        color: AppTheme.primaryColor,
+      leading: CircleAvatar(
+        backgroundColor: colorScheme.primaryContainer,
+        child: Icon(
+          Icons.pause_circle_outline,
+          color: colorScheme.onPrimaryContainer,
+        ),
       ),
       title: const Text('Pause Interval'),
-      subtitle: Text('Every ${interventionService.pauseIntervalMinutes} minutes'),
-      trailing: const Icon(Icons.chevron_right),
+      subtitle: Text(
+        'Every ${interventionService.pauseIntervalMinutes} minutes',
+        style: TextStyle(
+          color: colorScheme.primary,
+          fontWeight: FontWeight.w500,
+        ),
+      ),
+      trailing: Icon(Icons.chevron_right, color: colorScheme.onSurfaceVariant),
       onTap: () {
         _showPauseIntervalDialog(context, interventionService);
       },
@@ -164,27 +335,81 @@ class SettingsScreen extends StatelessWidget {
     BuildContext context,
     String title,
     String subtitle,
+    IconData icon,
     bool value,
     Function(bool) onChanged,
   ) {
-    return SwitchListTile(
+    final colorScheme = Theme.of(context).colorScheme;
+    
+    return ListTile(
+      leading: CircleAvatar(
+        backgroundColor: colorScheme.primaryContainer,
+        child: Icon(
+          icon,
+          color: colorScheme.onPrimaryContainer,
+        ),
+      ),
       title: Text(title),
-      subtitle: Text(subtitle),
-      value: value,
-      onChanged: onChanged,
-      activeColor: AppTheme.primaryColor,
+      subtitle: Text(
+        subtitle,
+        style: TextStyle(
+          color: colorScheme.onSurfaceVariant,
+        ),
+      ),
+      trailing: Switch(
+        value: value,
+        onChanged: onChanged,
+        activeColor: colorScheme.primary,
+      ),
+    );
+  }
+  
+  Widget _buildActionTile(
+    BuildContext context,
+    String title,
+    String subtitle,
+    IconData icon,
+    Color color,
+    VoidCallback onTap,
+  ) {
+    return ListTile(
+      leading: CircleAvatar(
+        backgroundColor: color.withOpacity(0.2),
+        child: Icon(
+          icon,
+          color: color,
+        ),
+      ),
+      title: Text(title),
+      subtitle: Text(
+        subtitle,
+        style: TextStyle(
+          color: Theme.of(context).colorScheme.onSurfaceVariant,
+        ),
+      ),
+      onTap: onTap,
     );
   }
   
   void _showDailyGoalDialog(BuildContext context, UserPreferencesService userPrefs) {
     final currentValue = userPrefs.dailyUsageGoalMinutes;
-    int newValue = currentValue;
+    final ValueNotifier<int> newValue = ValueNotifier(currentValue);
+    final colorScheme = Theme.of(context).colorScheme;
     
     showDialog(
       context: context,
       builder: (context) {
         return AlertDialog(
-          title: const Text('Set Daily Usage Goal'),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(24),
+          ),
+          title: Row(
+            children: [
+              Icon(Icons.timer_outlined, color: colorScheme.primary),
+              const SizedBox(width: 12),
+              const Text('Daily Usage Goal'),
+            ],
+          ),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -192,49 +417,46 @@ class SettingsScreen extends StatelessWidget {
                 'Choose your target daily screen time limit in minutes.',
                 style: TextStyle(fontSize: 14),
               ),
-              const SizedBox(height: 24),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  IconButton(
-                    onPressed: () {
-                      if (newValue > 30) {
-                        newValue -= 30;
-                      }
-                    },
-                    icon: const Icon(Icons.remove),
-                  ),
-                  const SizedBox(width: 16),
-                  StatefulBuilder(
-                    builder: (context, setState) {
-                      return Text(
-                        '$newValue min',
-                        style: const TextStyle(
-                          fontSize: 24,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      );
-                    },
-                  ),
-                  const SizedBox(width: 16),
-                  IconButton(
-                    onPressed: () {
-                      newValue += 30;
-                    },
-                    icon: const Icon(Icons.add),
-                  ),
-                ],
+              const SizedBox(height: 32),
+              ValueListenableBuilder(
+                valueListenable: newValue,
+                builder: (context, value, child) {
+                  return Center(
+                    child: Text(
+                      '$value min',
+                      style: TextStyle(
+                        fontSize: 32,
+                        fontWeight: FontWeight.bold,
+                        color: colorScheme.primary,
+                      ),
+                    ),
+                  );
+                },
               ),
               const SizedBox(height: 16),
-              Slider(
-                value: newValue.toDouble(),
-                min: 30,
-                max: 360,
-                divisions: 11,
-                label: '$newValue min',
-                onChanged: (value) {
-                  newValue = value.round();
+              ValueListenableBuilder(
+                valueListenable: newValue,
+                builder: (context, value, child) {
+                  return Slider(
+                    value: value.toDouble(),
+                    min: 30,
+                    max: 360,
+                    divisions: 11,
+                    label: '$value min',
+                    onChanged: (value) {
+                      newValue.value = value.round();
+                    },
+                  );
                 },
+              ),
+              const SizedBox(height: 16),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  _buildPresetButton(context, '1 hour', 60, newValue),
+                  _buildPresetButton(context, '2 hours', 120, newValue),
+                  _buildPresetButton(context, '4 hours', 240, newValue),
+                ],
               ),
             ],
           ),
@@ -245,9 +467,9 @@ class SettingsScreen extends StatelessWidget {
               },
               child: const Text('Cancel'),
             ),
-            ElevatedButton(
+            FilledButton(
               onPressed: () {
-                userPrefs.setDailyUsageGoalMinutes(newValue);
+                userPrefs.setDailyUsageGoalMinutes(newValue.value);
                 Navigator.of(context).pop();
               },
               child: const Text('Save'),
@@ -258,15 +480,46 @@ class SettingsScreen extends StatelessWidget {
     );
   }
   
+  Widget _buildPresetButton(
+    BuildContext context, 
+    String label, 
+    int minutes, 
+    ValueNotifier<int> newValue,
+  ) {
+    final colorScheme = Theme.of(context).colorScheme;
+    
+    return OutlinedButton(
+      onPressed: () {
+        newValue.value = minutes;
+      },
+      style: OutlinedButton.styleFrom(
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(12),
+        ),
+      ),
+      child: Text(label),
+    );
+  }
+  
   void _showPauseIntervalDialog(BuildContext context, InterventionService interventionService) {
     final currentValue = interventionService.pauseIntervalMinutes;
-    int newValue = currentValue;
+    final ValueNotifier<int> newValue = ValueNotifier(currentValue);
+    final colorScheme = Theme.of(context).colorScheme;
     
     showDialog(
       context: context,
       builder: (context) {
         return AlertDialog(
-          title: const Text('Set Pause Interval'),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(24),
+          ),
+          title: Row(
+            children: [
+              Icon(Icons.pause_circle_outline, color: colorScheme.primary),
+              const SizedBox(width: 12),
+              const Text('Pause Interval'),
+            ],
+          ),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -274,49 +527,46 @@ class SettingsScreen extends StatelessWidget {
                 'Choose how often you want to be reminded to take a break.',
                 style: TextStyle(fontSize: 14),
               ),
-              const SizedBox(height: 24),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  IconButton(
-                    onPressed: () {
-                      if (newValue > 5) {
-                        newValue -= 5;
-                      }
-                    },
-                    icon: const Icon(Icons.remove),
-                  ),
-                  const SizedBox(width: 16),
-                  StatefulBuilder(
-                    builder: (context, setState) {
-                      return Text(
-                        '$newValue min',
-                        style: const TextStyle(
-                          fontSize: 24,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      );
-                    },
-                  ),
-                  const SizedBox(width: 16),
-                  IconButton(
-                    onPressed: () {
-                      newValue += 5;
-                    },
-                    icon: const Icon(Icons.add),
-                  ),
-                ],
+              const SizedBox(height: 32),
+              ValueListenableBuilder(
+                valueListenable: newValue,
+                builder: (context, value, child) {
+                  return Center(
+                    child: Text(
+                      '$value min',
+                      style: TextStyle(
+                        fontSize: 32,
+                        fontWeight: FontWeight.bold,
+                        color: colorScheme.primary,
+                      ),
+                    ),
+                  );
+                },
               ),
               const SizedBox(height: 16),
-              Slider(
-                value: newValue.toDouble(),
-                min: 5,
-                max: 60,
-                divisions: 11,
-                label: '$newValue min',
-                onChanged: (value) {
-                  newValue = value.round();
+              ValueListenableBuilder(
+                valueListenable: newValue,
+                builder: (context, value, child) {
+                  return Slider(
+                    value: value.toDouble(),
+                    min: 5,
+                    max: 60,
+                    divisions: 11,
+                    label: '$value min',
+                    onChanged: (value) {
+                      newValue.value = value.round();
+                    },
+                  );
                 },
+              ),
+              const SizedBox(height: 16),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  _buildPresetButton(context, '5 min', 5, newValue),
+                  _buildPresetButton(context, '15 min', 15, newValue),
+                  _buildPresetButton(context, '30 min', 30, newValue),
+                ],
               ),
             ],
           ),
@@ -327,12 +577,70 @@ class SettingsScreen extends StatelessWidget {
               },
               child: const Text('Cancel'),
             ),
-            ElevatedButton(
+            FilledButton(
               onPressed: () {
-                interventionService.setPauseIntervalMinutes(newValue);
+                interventionService.setPauseIntervalMinutes(newValue.value);
                 Navigator.of(context).pop();
               },
               child: const Text('Save'),
+            ),
+          ],
+        );
+      },
+    );
+  }
+  
+  void _showResetConfirmationDialog(BuildContext context) {
+    showDialog(
+      context: context,
+      builder: (context) {
+        return AlertDialog(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(24),
+          ),
+          title: Row(
+            children: [
+              Icon(Icons.warning_amber_rounded, color: Theme.of(context).colorScheme.error),
+              const SizedBox(width: 12),
+              const Text('Reset All Data'),
+            ],
+          ),
+          content: const Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Are you sure you want to reset all your data?',
+                style: TextStyle(fontWeight: FontWeight.bold),
+              ),
+              SizedBox(height: 8),
+              Text(
+                'This will delete all your usage statistics, preferences, and settings. This action cannot be undone.',
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () {
+                Navigator.of(context).pop();
+              },
+              child: const Text('Cancel'),
+            ),
+            FilledButton(
+              onPressed: () {
+                // Perform reset
+                Navigator.of(context).pop();
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(
+                    content: Text('All data has been reset'),
+                    behavior: SnackBarBehavior.floating,
+                  ),
+                );
+              },
+              style: FilledButton.styleFrom(
+                backgroundColor: Theme.of(context).colorScheme.error,
+              ),
+              child: const Text('Reset'),
             ),
           ],
         );
@@ -341,35 +649,56 @@ class SettingsScreen extends StatelessWidget {
   }
   
   void _showAboutDialog(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+    
     showDialog(
       context: context,
       builder: (context) {
         return AlertDialog(
-          title: const Text('About ResetZone'),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(24),
+          ),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Image.asset(
-                'assets/images/logo.png',
-                height: 80,
+              Container(
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  color: colorScheme.primaryContainer,
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(
+                  Icons.phone_android,
+                  size: 48,
+                  color: colorScheme.primary,
+                ),
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: 24),
               const Text(
                 'ResetZone',
                 style: TextStyle(
-                  fontSize: 20,
+                  fontSize: 24,
                   fontWeight: FontWeight.bold,
                 ),
               ),
-              const Text('Version 1.0.0'),
-              const SizedBox(height: 16),
-              const Text(
-                'ResetZone helps students build healthier screen habits through gentle, personalized interventions.',
+              Text(
+                'Version 1.0.0',
+                style: TextStyle(
+                  color: colorScheme.onSurfaceVariant,
+                ),
               ),
               const SizedBox(height: 16),
               const Text(
+                'ResetZone helps students build healthier screen habits through gentle, personalized interventions.',
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 16),
+              Text(
                 '© 2024 Team 02',
-                style: TextStyle(fontSize: 12),
+                style: TextStyle(
+                  fontSize: 12,
+                  color: colorScheme.onSurfaceVariant,
+                ),
               ),
             ],
           ),
