@@ -1,0 +1,714 @@
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import '../models/calendar_event.dart';
+import '../services/app_usage_service.dart';
+import '../services/calendar_service.dart';
+import '../services/user_preferences_service.dart';
+import '../widgets/app_usage_card.dart';
+import '../widgets/day_activity_clock.dart';
+import '../widgets/schedule_calendar.dart';
+import '../widgets/usage_progress_ring.dart';
+import 'add_event_screen.dart';
+
+class HomeScreen extends StatefulWidget {
+  const HomeScreen({super.key});
+
+  @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> {
+  bool _showAllApps = false;
+  bool _showCalendarView = false;
+  DateTime _selectedDay = DateTime.now();
+  
+  @override
+  Widget build(BuildContext context) {
+    final appUsageService = Provider.of<AppUsageService>(context);
+    final userPrefs = Provider.of<UserPreferencesService>(context);
+    final calendarService = Provider.of<CalendarService>(context);
+    
+    final usageMinutes = appUsageService.totalUsageMinutesToday;
+    final goalMinutes = userPrefs.dailyUsageGoalMinutes;
+    final socialMediaMinutes = appUsageService.socialMediaUsageMinutesToday;
+    
+    // Get calendar events and productive time stats
+    final events = calendarService.events;
+    final productiveStats = calendarService.getTodayProductiveStats();
+    final productiveMinutes = productiveStats['completedMinutes'] as int;
+    
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('ResetZone'),
+        actions: [
+          IconButton(
+            icon: Icon(
+              _showCalendarView ? Icons.insights : Icons.calendar_month_outlined,
+              color: Theme.of(context).colorScheme.primary,
+            ),
+            onPressed: () {
+              setState(() {
+                _showCalendarView = !_showCalendarView;
+              });
+            },
+            tooltip: _showCalendarView ? 'Show Insights' : 'Show Calendar',
+          ),
+          const SizedBox(width: 8),
+          GestureDetector(
+            onTap: () {
+              // Show profile or settings
+            },
+            child: CircleAvatar(
+              radius: 16,
+              backgroundColor: Theme.of(context).colorScheme.secondaryContainer,
+              child: Text(
+                'NS',
+                style: TextStyle(
+                  color: Theme.of(context).colorScheme.onSecondaryContainer,
+                  fontWeight: FontWeight.bold,
+                  fontSize: 12,
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(width: 16),
+        ],
+      ),
+      body: SafeArea(
+        child: _showCalendarView 
+            ? _buildCalendarView(context, calendarService) 
+            : _buildDashboardView(
+                context, 
+                appUsageService, 
+                userPrefs, 
+                calendarService, 
+                usageMinutes,
+                goalMinutes, 
+                socialMediaMinutes, 
+                productiveMinutes, 
+                events,
+              ),
+      ),
+    );
+  }
+  
+  Widget _buildDashboardView(
+    BuildContext context,
+    AppUsageService appUsageService,
+    UserPreferencesService userPrefs,
+    CalendarService calendarService,
+    int usageMinutes,
+    int goalMinutes,
+    int socialMediaMinutes,
+    int productiveMinutes,
+    List<CalendarEvent> events,
+  ) {
+    final theme = Theme.of(context);
+    
+    return SingleChildScrollView(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Welcome card
+          Padding(
+            padding: const EdgeInsets.all(16.0),
+            child: Card(
+              elevation: 0,
+              color: theme.colorScheme.secondaryContainer,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(24),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.all(16.0),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Welcome Back, Noel!',
+                      style: theme.textTheme.titleLarge,
+                    ),
+                    const SizedBox(height: 8),
+                    Row(
+                      children: [
+                        Icon(
+                          Icons.emoji_events_outlined,
+                          color: theme.colorScheme.primary,
+                        ),
+                        const SizedBox(width: 8),
+                        Text(
+                          '${userPrefs.streakDays} days streak',
+                          style: theme.textTheme.bodyMedium,
+                        ),
+                        const SizedBox(width: 16),
+                        Icon(
+                          Icons.stars_outlined,
+                          color: theme.colorScheme.primary,
+                        ),
+                        const SizedBox(width: 8),
+                        Text(
+                          '${userPrefs.userPoints} points',
+                          style: theme.textTheme.bodyMedium,
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          
+          // Section title
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
+            child: Text(
+              'Your Day at a Glance',
+              style: theme.textTheme.titleLarge,
+            ),
+          ),
+          
+          // Activity Clock
+          Center(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 16.0),
+              child: DayActivityClock(
+                totalScreenMinutes: usageMinutes,
+                productiveMinutes: productiveMinutes,
+                events: events,
+                size: 280,
+              ),
+            ),
+          ),
+          
+          // Usage Stats Cards
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16.0),
+            child: Row(
+              children: [
+                _buildStatCard(
+                  context,
+                  'Screen Time',
+                  '$usageMinutes min',
+                  Icons.smartphone,
+                  theme.colorScheme.tertiary,
+                ),
+                const SizedBox(width: 16),
+                _buildStatCard(
+                  context,
+                  'Productive',
+                  '$productiveMinutes min',
+                  Icons.check_circle_outline,
+                  theme.colorScheme.primary,
+                ),
+              ],
+            ),
+          ),
+          
+          const SizedBox(height: 8),
+          
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16.0),
+            child: Row(
+              children: [
+                _buildStatCard(
+                  context,
+                  'Social Media',
+                  '$socialMediaMinutes min',
+                  Icons.public,
+                  theme.colorScheme.secondary,
+                ),
+                const SizedBox(width: 16),
+                _buildStatCard(
+                  context,
+                  'Remaining',
+                  '${goalMinutes - usageMinutes > 0 ? goalMinutes - usageMinutes : 0} min',
+                  Icons.timer,
+                  theme.colorScheme.error,
+                ),
+              ],
+            ),
+          ),
+          
+          // Next event preview
+          _buildNextEventPreview(context, events),
+          
+          // App List Header
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+            child: Row(
+              children: [
+                Text(
+                  'App Usage',
+                  style: theme.textTheme.titleLarge,
+                ),
+                const Spacer(),
+                FilledButton.tonal(
+                  onPressed: () {
+                    setState(() {
+                      _showAllApps = !_showAllApps;
+                    });
+                  },
+                  child: Text(_showAllApps ? 'Show Social Only' : 'Show All'),
+                ),
+              ],
+            ),
+          ),
+          
+          // App List
+          _buildAppList(
+            _showAllApps
+                ? appUsageService.todayUsage
+                : appUsageService.socialMediaUsage,
+          ),
+          
+          // Suggested Tasks Section
+          Padding(
+            padding: const EdgeInsets.all(16.0),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Suggested Actions',
+                  style: theme.textTheme.titleLarge,
+                ),
+                const SizedBox(height: 12),
+                _buildSuggestedActionCard(
+                  context,
+                  'Focus Mode',
+                  'Enable Focus Mode to block distracting apps',
+                  Icons.do_not_disturb_on_outlined,
+                  () {
+                    // Enable focus mode
+                  },
+                ),
+                const SizedBox(height: 12),
+                _buildSuggestedActionCard(
+                  context,
+                  'Complete a Challenge',
+                  'Stay off Instagram for 1 hour and earn 50 points',
+                  Icons.emoji_events_outlined,
+                  () {
+                    // Start challenge
+                  },
+                ),
+                const SizedBox(height: 12),
+                _buildSuggestedActionCard(
+                  context,
+                  'Plan Your Day',
+                  'Add productive activities to your schedule',
+                  Icons.calendar_month,
+                  () {
+                    setState(() {
+                      _showCalendarView = true;
+                    });
+                  },
+                ),
+              ],
+            ),
+          ),
+          
+          const SizedBox(height: 16),
+        ],
+      ),
+    );
+  }
+  
+  Widget _buildCalendarView(BuildContext context, CalendarService calendarService) {
+    return SingleChildScrollView(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          ScheduleCalendar(
+            events: calendarService.events,
+            onDaySelected: (day) {
+              setState(() {
+                _selectedDay = day;
+              });
+            },
+            onEventTap: (event) {
+              // Show event details
+              _showEventDetails(context, event);
+            },
+            onAddEvent: () {
+              _navigateToAddEvent(context, calendarService);
+            },
+          ),
+        ],
+      ),
+    );
+  }
+  
+  void _navigateToAddEvent(BuildContext context, CalendarService calendarService) async {
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (context) => AddEventScreen(
+          initialDate: _selectedDay,
+          onEventAdded: (event) async {
+            await calendarService.addEvent(event);
+          },
+        ),
+      ),
+    );
+  }
+  
+  void _showEventDetails(BuildContext context, CalendarEvent event) {
+    final theme = Theme.of(context);
+    final timeFormat = TimeOfDay.fromDateTime(event.startTime).format(context);
+    final endTimeFormat = TimeOfDay.fromDateTime(event.endTime).format(context);
+    
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (context) => Padding(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Row(
+              children: [
+                Container(
+                  width: 12,
+                  height: 12,
+                  decoration: BoxDecoration(
+                    color: Color(int.parse(event.color.substring(1), radix: 16) + 0xFF000000),
+                    shape: BoxShape.circle,
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Text(
+                  '$timeFormat - $endTimeFormat',
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: theme.colorScheme.primary,
+                  ),
+                ),
+                const Spacer(),
+                IconButton(
+                  icon: const Icon(Icons.close),
+                  onPressed: () => Navigator.pop(context),
+                ),
+              ],
+            ),
+            const SizedBox(height: 16),
+            Text(
+              event.title,
+              style: theme.textTheme.headlineSmall?.copyWith(
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              event.description,
+              style: theme.textTheme.bodyLarge,
+            ),
+            const SizedBox(height: 16),
+            Row(
+              children: [
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                  decoration: BoxDecoration(
+                    color: theme.colorScheme.primary.withOpacity(0.1),
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        Icons.timer,
+                        size: 18,
+                        color: theme.colorScheme.primary,
+                      ),
+                      const SizedBox(width: 4),
+                      Text(
+                        '${event.durationInMinutes} minutes',
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          color: theme.colorScheme.primary,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 8),
+                if (event.isProductiveActivity)
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                    decoration: BoxDecoration(
+                      color: theme.colorScheme.tertiary.withOpacity(0.1),
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          Icons.check_circle_outline,
+                          size: 18,
+                          color: theme.colorScheme.tertiary,
+                        ),
+                        const SizedBox(width: 4),
+                        Text(
+                          'Productive',
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                            color: theme.colorScheme.tertiary,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 24),
+            Row(
+              children: [
+                Expanded(
+                  child: OutlinedButton.icon(
+                    onPressed: () {
+                      Navigator.pop(context);
+                    },
+                    icon: const Icon(Icons.edit),
+                    label: const Text('Edit'),
+                  ),
+                ),
+                const SizedBox(width: 16),
+                Expanded(
+                  child: FilledButton.icon(
+                    onPressed: () {
+                      // Mark as done
+                      Navigator.pop(context);
+                    },
+                    icon: const Icon(Icons.check),
+                    label: const Text('Mark Done'),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+  
+  Widget _buildNextEventPreview(BuildContext context, List<CalendarEvent> events) {
+    final theme = Theme.of(context);
+    final now = DateTime.now();
+    
+    // Get the next upcoming event
+    final upcomingEvents = events
+        .where((e) => e.isUpcoming)
+        .toList()
+      ..sort((a, b) => a.startTime.compareTo(b.startTime));
+    
+    if (upcomingEvents.isEmpty) {
+      return const SizedBox.shrink();
+    }
+    
+    final nextEvent = upcomingEvents.first;
+    final timeFormat = TimeOfDay.fromDateTime(nextEvent.startTime).format(context);
+    
+    return Padding(
+      padding: const EdgeInsets.all(16.0),
+      child: Card(
+        elevation: 0,
+        color: theme.colorScheme.surfaceVariant.withOpacity(0.3),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(20),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.all(16.0),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Icon(
+                    Icons.upcoming_outlined,
+                    color: theme.colorScheme.primary,
+                  ),
+                  const SizedBox(width: 8),
+                  Text(
+                    'Coming Up Next',
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: Color(
+                        int.parse(nextEvent.color.substring(1), radix: 16) + 0xFF000000
+                      ).withOpacity(0.2),
+                      shape: BoxShape.circle,
+                    ),
+                    child: Icon(
+                      nextEvent.isProductiveActivity ? Icons.check_circle_outline : Icons.event_note,
+                      color: Color(int.parse(nextEvent.color.substring(1), radix: 16) + 0xFF000000),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          nextEvent.title,
+                          style: theme.textTheme.titleMedium,
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          'Today at $timeFormat',
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: theme.colorScheme.onSurfaceVariant,
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        LinearProgressIndicator(
+                          value: 0,
+                          backgroundColor: theme.colorScheme.surfaceVariant,
+                          valueColor: AlwaysStoppedAnimation<Color>(
+                            theme.colorScheme.primary,
+                          ),
+                          borderRadius: BorderRadius.circular(4),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+  
+  Widget _buildStatCard(
+    BuildContext context,
+    String title,
+    String value,
+    IconData icon,
+    Color color,
+  ) {
+    return Expanded(
+      child: Card(
+        elevation: 0,
+        color: color.withOpacity(0.1),
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Icon(
+                    icon,
+                    color: color,
+                    size: 16,
+                  ),
+                  const SizedBox(width: 8),
+                  Text(
+                    title,
+                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              Text(
+                value,
+                style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                  fontWeight: FontWeight.bold,
+                  color: color,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+  
+  Widget _buildSuggestedActionCard(
+    BuildContext context,
+    String title,
+    String description,
+    IconData icon,
+    VoidCallback onTap,
+  ) {
+    return Card(
+      elevation: 0,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(20),
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: Theme.of(context).colorScheme.primaryContainer,
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(
+                  icon,
+                  color: Theme.of(context).colorScheme.onPrimaryContainer,
+                ),
+              ),
+              const SizedBox(width: 16),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      style: Theme.of(context).textTheme.titleMedium,
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      description,
+                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Icon(
+                Icons.chevron_right,
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+  
+  Widget _buildAppList(List<dynamic> apps) {
+    return ListView.builder(
+      shrinkWrap: true,
+      physics: const NeverScrollableScrollPhysics(),
+      itemCount: apps.length,
+      itemBuilder: (context, index) {
+        final app = apps[index];
+        return AppUsageCard(
+          appData: app,
+          onTap: () {
+            // Show app details or settings
+          },
+        );
+      },
+    );
+  }
+} 
