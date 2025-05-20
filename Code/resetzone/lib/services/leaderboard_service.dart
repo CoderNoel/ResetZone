@@ -20,7 +20,7 @@ class LeaderboardService extends ChangeNotifier {
     // Create mock leaderboard groups
     final studyGroup = LeaderboardGroup(
       id: '1',
-      name: 'Study Buddies',
+      name: 'Backbenchers',
       description: 'Friends from university trying to reduce screen time',
       creatorId: 'defaultUser',
       memberIds: ['defaultUser', 'user1', 'user2', 'user3', 'user4'],
@@ -51,52 +51,51 @@ class LeaderboardService extends ChangeNotifier {
     
     _groups.addAll([studyGroup, familyGroup, publicGroup]);
     
-    // Create mock entries for each group
     final random = Random();
     
-    // Study group entries
+    // Study group entries with fixed values for Jose and Junpei
     final studyEntries = [
       LeaderboardEntry(
         userId: 'defaultUser',
-        userName: 'You',
+        userName: 'Noel',
         userAvatarUrl: 'assets/images/default_avatar.png',
-        totalUsageMinutes: random.nextInt(60) + 30,
-        rank: 2,
+        totalUsageMinutes: 65,
+        rank: 3,
         dailyGoalMinutes: 120,
         consecutiveDaysOnTrack: 5,
       ),
       LeaderboardEntry(
         userId: 'user1',
-        userName: 'Alex',
+        userName: 'Idris',
         userAvatarUrl: 'assets/images/avatar1.png',
-        totalUsageMinutes: random.nextInt(30) + 20,
-        rank: 1,
+        totalUsageMinutes: 45,
+        rank: 2,
         dailyGoalMinutes: 90,
         consecutiveDaysOnTrack: 7,
       ),
       LeaderboardEntry(
         userId: 'user2',
-        userName: 'Jamie',
+        userName: 'Junde',
         userAvatarUrl: 'assets/images/avatar2.png',
-        totalUsageMinutes: random.nextInt(90) + 60,
-        rank: 3,
+        totalUsageMinutes: 85,
+        rank: 4,
         dailyGoalMinutes: 120,
         consecutiveDaysOnTrack: 3,
       ),
       LeaderboardEntry(
         userId: 'user3',
-        userName: 'Taylor',
+        userName: 'Jose',
         userAvatarUrl: 'assets/images/avatar3.png',
-        totalUsageMinutes: random.nextInt(120) + 90,
-        rank: 4,
+        totalUsageMinutes: 25, // Lowest screen time
+        rank: 1,
         dailyGoalMinutes: 90,
-        consecutiveDaysOnTrack: 0,
+        consecutiveDaysOnTrack: 12,
       ),
       LeaderboardEntry(
         userId: 'user4',
-        userName: 'Jordan',
+        userName: 'Junpei',
         userAvatarUrl: 'assets/images/avatar4.png',
-        totalUsageMinutes: random.nextInt(150) + 120,
+        totalUsageMinutes: 180, // Highest screen time
         rank: 5,
         dailyGoalMinutes: 150,
         consecutiveDaysOnTrack: 1,
@@ -107,9 +106,9 @@ class LeaderboardService extends ChangeNotifier {
     final familyEntries = [
       LeaderboardEntry(
         userId: 'defaultUser',
-        userName: 'You',
+        userName: 'Noel',
         userAvatarUrl: 'assets/images/default_avatar.png',
-        totalUsageMinutes: random.nextInt(60) + 30,
+        totalUsageMinutes: 65, // Same as in study group for consistency
         rank: 3,
         dailyGoalMinutes: 120,
         consecutiveDaysOnTrack: 5,
@@ -118,7 +117,7 @@ class LeaderboardService extends ChangeNotifier {
         userId: 'user5',
         userName: 'Mom',
         userAvatarUrl: 'assets/images/avatar5.png',
-        totalUsageMinutes: random.nextInt(30) + 15,
+        totalUsageMinutes: 30,
         rank: 1,
         dailyGoalMinutes: 60,
         consecutiveDaysOnTrack: 14,
@@ -127,7 +126,7 @@ class LeaderboardService extends ChangeNotifier {
         userId: 'user6',
         userName: 'Dad',
         userAvatarUrl: 'assets/images/avatar6.png',
-        totalUsageMinutes: random.nextInt(40) + 20,
+        totalUsageMinutes: 40,
         rank: 2,
         dailyGoalMinutes: 90,
         consecutiveDaysOnTrack: 10,
@@ -136,7 +135,7 @@ class LeaderboardService extends ChangeNotifier {
         userId: 'user7',
         userName: 'Sibling',
         userAvatarUrl: 'assets/images/avatar7.png',
-        totalUsageMinutes: random.nextInt(180) + 120,
+        totalUsageMinutes: 150,
         rank: 4,
         dailyGoalMinutes: 180,
         consecutiveDaysOnTrack: 0,
@@ -149,7 +148,7 @@ class LeaderboardService extends ChangeNotifier {
         userId: 'user9',
         userName: 'TopStudent',
         userAvatarUrl: 'assets/images/avatar9.png',
-        totalUsageMinutes: random.nextInt(30) + 10,
+        totalUsageMinutes: 20,
         rank: 1,
         dailyGoalMinutes: 60,
         consecutiveDaysOnTrack: 21,
@@ -158,16 +157,16 @@ class LeaderboardService extends ChangeNotifier {
         userId: 'user10',
         userName: 'Achiever',
         userAvatarUrl: 'assets/images/avatar10.png',
-        totalUsageMinutes: random.nextInt(45) + 15,
+        totalUsageMinutes: 35,
         rank: 2,
         dailyGoalMinutes: 90,
         consecutiveDaysOnTrack: 15,
       ),
       LeaderboardEntry(
         userId: 'defaultUser',
-        userName: 'You',
+        userName: 'Noel',
         userAvatarUrl: 'assets/images/default_avatar.png',
-        totalUsageMinutes: random.nextInt(60) + 30,
+        totalUsageMinutes: 65, // Same as in other groups
         rank: 3,
         dailyGoalMinutes: 120,
         consecutiveDaysOnTrack: 5,
@@ -176,7 +175,7 @@ class LeaderboardService extends ChangeNotifier {
         userId: 'user11',
         userName: 'Studious',
         userAvatarUrl: 'assets/images/avatar11.png',
-        totalUsageMinutes: random.nextInt(90) + 45,
+        totalUsageMinutes: 70,
         rank: 4,
         dailyGoalMinutes: 120,
         consecutiveDaysOnTrack: 3,
@@ -185,7 +184,7 @@ class LeaderboardService extends ChangeNotifier {
         userId: 'user12',
         userName: 'FocusedMind',
         userAvatarUrl: 'assets/images/avatar12.png',
-        totalUsageMinutes: random.nextInt(120) + 60,
+        totalUsageMinutes: 90,
         rank: 5,
         dailyGoalMinutes: 150,
         consecutiveDaysOnTrack: 2,

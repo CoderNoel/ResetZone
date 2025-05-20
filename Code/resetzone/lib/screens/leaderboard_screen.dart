@@ -129,63 +129,134 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
         });
       },
       child: Container(
-        width: 130,
-        margin: const EdgeInsets.only(right: 16, bottom: 8, top: 8),
+        width: 200,
+        margin: const EdgeInsets.only(right: 16),
         decoration: BoxDecoration(
-          color: isSelected ? colorScheme.primary : Colors.white,
+          color: isSelected ? colorScheme.primaryContainer : colorScheme.surface,
           borderRadius: BorderRadius.circular(20),
-          boxShadow: [
+          border: Border.all(
+            color: isSelected ? colorScheme.primary : colorScheme.outline.withOpacity(0.3),
+            width: isSelected ? 2 : 1,
+          ),
+          boxShadow: isSelected ? [
             BoxShadow(
               color: Colors.black.withOpacity(0.05),
-              blurRadius: 8,
-              offset: const Offset(0, 3),
+              blurRadius: 10,
+              offset: const Offset(0, 2),
             ),
-          ],
+          ] : null,
         ),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Container(
-              width: 48,
-              height: 48,
-              decoration: BoxDecoration(
-                color: isSelected 
-                    ? Colors.white.withOpacity(0.2) 
-                    : colorScheme.primary.withOpacity(0.1),
-                shape: BoxShape.circle,
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(8),
+                    decoration: BoxDecoration(
+                      color: isSelected 
+                          ? colorScheme.primary.withOpacity(0.1) 
+                          : colorScheme.surfaceVariant,
+                      shape: BoxShape.circle,
+                    ),
+                    child: Icon(
+                      Icons.group,
+                      color: isSelected ? colorScheme.primary : colorScheme.onSurfaceVariant,
+                      size: 24,
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Text(
+                      group.name,
+                      style: TextStyle(
+                        fontWeight: FontWeight.w600,
+                        fontSize: 16,
+                        color: isSelected ? colorScheme.onPrimaryContainer : colorScheme.onSurface,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                ],
               ),
-              child: Icon(
-                group.isPublic ? Icons.public : Icons.group,
-                color: isSelected ? Colors.white : colorScheme.primary,
-                size: 24,
+              const SizedBox(height: 12),
+              
+              // Member count and group type
+              Row(
+                children: [
+                  Icon(
+                    Icons.people_outline,
+                    size: 14,
+                    color: isSelected ? colorScheme.onPrimaryContainer : colorScheme.onSurfaceVariant,
+                  ),
+                  const SizedBox(width: 4),
+                  Text(
+                    '${group.memberIds.length} members',
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: isSelected ? colorScheme.onPrimaryContainer : colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Icon(
+                    group.isPublic ? Icons.public : Icons.lock_outlined,
+                    size: 14,
+                    color: isSelected ? colorScheme.onPrimaryContainer : colorScheme.onSurfaceVariant,
+                  ),
+                  const SizedBox(width: 4),
+                  Text(
+                    group.isPublic ? 'Public' : 'Private',
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: isSelected ? colorScheme.onPrimaryContainer : colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                ],
               ),
-            ),
-            const SizedBox(height: 12),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 8.0),
-              child: Text(
-                group.name,
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontSize: 14,
-                  color: isSelected ? Colors.white : colorScheme.onSurface,
-                  fontWeight: FontWeight.w600,
+              
+              // Status indicators - member count or leave button
+              const Spacer(),
+              if (isSelected) 
+                Row(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                      decoration: BoxDecoration(
+                        color: colorScheme.primary,
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: const Text(
+                        'Active',
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    ),
+                    const Spacer(),
+                    if (group.creatorId != 'defaultUser')
+                      GestureDetector(
+                        onTap: () {
+                          // Leave group functionality
+                          _showLeaveGroupDialog(context, group);
+                        },
+                        child: Text(
+                          'Leave',
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: colorScheme.error,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                      ),
+                  ],
                 ),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
-            ),
-            const SizedBox(height: 4),
-            Text(
-              '${group.memberIds.length} ${group.memberIds.length == 1 ? 'member' : 'members'}',
-              style: TextStyle(
-                color: isSelected
-                    ? Colors.white.withOpacity(0.8)
-                    : colorScheme.onSurfaceVariant,
-                fontSize: 12,
-              ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -367,69 +438,59 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
       );
     }
     
+    // Find best and worst performers
+    LeaderboardEntry? bestPerformer;
+    LeaderboardEntry? worstPerformer;
+    
+    // Sort entries by screen time (lowest first)
+    final sortedEntries = List<LeaderboardEntry>.from(entries);
+    sortedEntries.sort((a, b) => a.totalUsageMinutes.compareTo(b.totalUsageMinutes));
+    
+    if (sortedEntries.isNotEmpty) {
+      bestPerformer = sortedEntries.first;  // Least screen time
+      worstPerformer = sortedEntries.last;  // Most screen time
+    }
+    
     return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // Header for the entries
+        if (bestPerformer != null && worstPerformer != null) 
+          _buildHighlightedPerformers(bestPerformer, worstPerformer),
+        
         Padding(
-          padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-          child: Row(
-            children: [
-              Icon(
-                Icons.emoji_events,
-                color: colorScheme.primary,
-                size: 20,
-              ),
-              const SizedBox(width: 8),
-              Text(
-                'Leaderboard',
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w600,
-                  color: colorScheme.onSurface,
-                ),
-              ),
-              const Spacer(),
-              DropdownButton<String>(
-                value: 'today',
-                underline: const SizedBox(),
-                icon: const Icon(Icons.keyboard_arrow_down),
-                items: [
-                  DropdownMenuItem(
-                    value: 'today',
-                    child: Text('Today', style: TextStyle(fontSize: 14)),
-                  ),
-                  DropdownMenuItem(
-                    value: 'week',
-                    child: Text('This Week', style: TextStyle(fontSize: 14)),
-                  ),
-                  DropdownMenuItem(
-                    value: 'month',
-                    child: Text('This Month', style: TextStyle(fontSize: 14)),
-                  ),
-                ],
-                onChanged: (value) {
-                  // Update the time period for statistics
-                  // This would be implemented in a real app
-                },
-              ),
-            ],
+          padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 12.0),
+          child: Text(
+            'Leaderboard',
+            style: Theme.of(context).textTheme.titleLarge?.copyWith(
+              fontWeight: FontWeight.bold,
+            ),
           ),
         ),
         
-        // Entries list
         Expanded(
           child: ListView.builder(
             padding: const EdgeInsets.only(bottom: 88), // Extra padding for FAB
-            itemCount: entries.length,
+            itemCount: sortedEntries.length,
             itemBuilder: (context, index) {
-              final entry = entries[index];
+              final entry = sortedEntries[index];
               final isCurrentUser = entry.userId == 'defaultUser';
               
+              // Update the entry's rank based on sorted position
+              final updatedEntry = LeaderboardEntry(
+                userId: entry.userId,
+                userName: entry.userName,
+                userAvatarUrl: entry.userAvatarUrl,
+                totalUsageMinutes: entry.totalUsageMinutes,
+                rank: index + 1, // Rank based on sorted position
+                dailyGoalMinutes: entry.dailyGoalMinutes,
+                consecutiveDaysOnTrack: entry.consecutiveDaysOnTrack,
+              );
+              
               return LeaderboardEntryCard(
-                entry: entry,
+                entry: updatedEntry,
                 isCurrentUser: isCurrentUser,
                 onTap: () {
-                  _showUserDetailsBottomSheet(context, entry);
+                  _showUserDetailsBottomSheet(context, updatedEntry);
                 },
               );
             },
@@ -882,5 +943,191 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
       default:
         return colorScheme.primary;
     }
+  }
+  
+  // Modernized highlighted performers widget
+  Widget _buildHighlightedPerformers(LeaderboardEntry bestPerformer, LeaderboardEntry worstPerformer) {
+    final colorScheme = Theme.of(context).colorScheme;
+    
+    return Container(
+      margin: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(20),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.05),
+            blurRadius: 10,
+            offset: const Offset(0, 3),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Header with gradient
+          Container(
+            height: 56,
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [
+                  colorScheme.primary,
+                  colorScheme.primaryContainer,
+                ],
+              ),
+              borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+            ),
+            padding: const EdgeInsets.symmetric(horizontal: 20),
+            alignment: Alignment.centerLeft,
+            child: Row(
+              children: [
+                Icon(
+                  Icons.stars_rounded,
+                  color: Colors.white,
+                  size: 20,
+                ),
+                const SizedBox(width: 10),
+                Text(
+                  'Today\'s Highlights',
+                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.bold,
+                    color: Colors.white,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          // Content
+          Padding(
+            padding: const EdgeInsets.all(16),
+            child: Row(
+              children: [
+                // Best performer
+                Expanded(
+                  child: _buildHighlightCard(
+                    context: context,
+                    name: bestPerformer.userName,
+                    value: '${bestPerformer.totalUsageMinutes} min',
+                    label: 'Least Screen Time',
+                    icon: Icons.emoji_events_rounded,
+                    isPositive: true,
+                    onTap: () => _showUserDetailsBottomSheet(context, bestPerformer),
+                  ),
+                ),
+                
+                const SizedBox(width: 16),
+                
+                // Worst performer
+                Expanded(
+                  child: _buildHighlightCard(
+                    context: context,
+                    name: worstPerformer.userName,
+                    value: '${worstPerformer.totalUsageMinutes} min',
+                    label: 'Most Screen Time',
+                    icon: Icons.warning_rounded,
+                    isPositive: false,
+                    onTap: () => _showUserDetailsBottomSheet(context, worstPerformer),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+  
+  // Helper method to build individual highlight cards
+  Widget _buildHighlightCard({
+    required BuildContext context,
+    required String name,
+    required String value,
+    required String label,
+    required IconData icon,
+    required bool isPositive,
+    required VoidCallback onTap,
+  }) {
+    final colorScheme = Theme.of(context).colorScheme;
+    final primaryColor = isPositive ? colorScheme.tertiary : colorScheme.error;
+    final bgColor = isPositive 
+        ? colorScheme.tertiaryContainer.withOpacity(0.15)
+        : colorScheme.errorContainer.withOpacity(0.15);
+    
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        decoration: BoxDecoration(
+          color: bgColor,
+          borderRadius: BorderRadius.circular(16),
+        ),
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          children: [
+            // Icon
+            Container(
+              padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                shape: BoxShape.circle,
+                boxShadow: [
+                  BoxShadow(
+                    color: primaryColor.withOpacity(0.3),
+                    blurRadius: 8,
+                    offset: const Offset(0, 2),
+                  ),
+                ],
+              ),
+              child: Icon(
+                icon,
+                color: primaryColor,
+                size: 24,
+              ),
+            ),
+            const SizedBox(height: 12),
+            
+            // Name
+            Text(
+              name,
+              style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                fontWeight: FontWeight.w600,
+                color: colorScheme.onSurface,
+              ),
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 6),
+            
+            // Label
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+              decoration: BoxDecoration(
+                color: primaryColor.withOpacity(0.1),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Text(
+                label,
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  color: primaryColor,
+                  fontWeight: FontWeight.w500,
+                ),
+                textAlign: TextAlign.center,
+              ),
+            ),
+            const SizedBox(height: 10),
+            
+            // Value
+            Text(
+              value,
+              style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                fontWeight: FontWeight.bold,
+                color: primaryColor,
+              ),
+              textAlign: TextAlign.center,
+            ),
+          ],
+        ),
+      ),
+    );
   }
 } 

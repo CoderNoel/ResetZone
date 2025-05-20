@@ -21,12 +21,16 @@ class LeaderboardEntryCard extends StatelessWidget {
     return Card(
       margin: const EdgeInsets.symmetric(vertical: 6, horizontal: 16),
       elevation: isCurrentUser ? 2 : 0,
-      color: isCurrentUser ? Colors.white : Colors.transparent,
+      color: isCurrentUser 
+          ? colorScheme.primaryContainer.withOpacity(0.4)
+          : colorScheme.surface,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),
         side: isCurrentUser 
             ? BorderSide(color: colorScheme.primary, width: 1.5)
-            : BorderSide.none,
+            : entry.rank <= 3
+                ? BorderSide(color: _getRankColor(entry.rank, colorScheme).withOpacity(0.5), width: 1)
+                : BorderSide(color: colorScheme.outlineVariant.withOpacity(0.3), width: 0.5),
       ),
       child: InkWell(
         onTap: onTap,
@@ -35,33 +39,22 @@ class LeaderboardEntryCard extends StatelessWidget {
           padding: const EdgeInsets.all(12),
           child: Row(
             children: [
-              // Rank circle
-              Container(
-                width: 36,
-                height: 36,
-                decoration: BoxDecoration(
-                  color: _getRankColor(entry.rank, colorScheme),
-                  shape: BoxShape.circle,
-                ),
-                child: Center(
-                  child: Text(
-                    '#${entry.rank}',
-                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                      color: Colors.white,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                ),
-              ),
+              // Rank circle with better styling based on position
+              _buildRankIndicator(entry.rank, colorScheme, context),
               const SizedBox(width: 16),
               
               // Avatar
               CircleAvatar(
                 radius: 20,
-                backgroundColor: Colors.grey.shade200,
+                backgroundColor: isCurrentUser
+                    ? colorScheme.primary.withOpacity(0.1)
+                    : colorScheme.surfaceVariant,
                 child: Icon(
                   Icons.person,
-                  color: colorScheme.primary,
+                  color: isCurrentUser 
+                      ? colorScheme.primary
+                      : colorScheme.onSurfaceVariant,
+                  size: 18,
                 ),
               ),
               const SizedBox(width: 16),
@@ -81,13 +74,7 @@ class LeaderboardEntryCard extends StatelessWidget {
                             color: isCurrentUser ? colorScheme.primary : colorScheme.onSurface,
                           ),
                         ),
-                        Text(
-                          '${entry.totalUsageMinutes} min',
-                          style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                            fontWeight: FontWeight.w600,
-                            color: entry.isOnTrack ? colorScheme.tertiary : colorScheme.onSurface,
-                          ),
-                        ),
+                        _buildUsageDisplay(entry, colorScheme, context),
                       ],
                     ),
                     const SizedBox(height: 8),
@@ -95,7 +82,7 @@ class LeaderboardEntryCard extends StatelessWidget {
                       lineHeight: 8.0,
                       percent: entry.progressPercentage,
                       backgroundColor: Colors.grey.shade200,
-                      progressColor: entry.isOnTrack ? colorScheme.tertiary : colorScheme.error,
+                      progressColor: _getProgressColor(entry, colorScheme),
                       barRadius: const Radius.circular(8),
                       padding: EdgeInsets.zero,
                     ),
@@ -110,23 +97,7 @@ class LeaderboardEntryCard extends StatelessWidget {
                           ),
                         ),
                         if (entry.consecutiveDaysOnTrack > 0)
-                          Row(
-                            children: [
-                              Icon(
-                                Icons.local_fire_department,
-                                color: colorScheme.error,
-                                size: 16,
-                              ),
-                              const SizedBox(width: 4),
-                              Text(
-                                '${entry.consecutiveDaysOnTrack} day streak',
-                                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                                  color: colorScheme.onSurfaceVariant,
-                                  fontWeight: FontWeight.w500,
-                                ),
-                              ),
-                            ],
-                          ),
+                          _buildStreakIndicator(entry.consecutiveDaysOnTrack, colorScheme, context),
                       ],
                     ),
                   ],
@@ -135,6 +106,124 @@ class LeaderboardEntryCard extends StatelessWidget {
             ],
           ),
         ),
+      ),
+    );
+  }
+  
+  // Enhanced rank indicator
+  Widget _buildRankIndicator(int rank, ColorScheme colorScheme, BuildContext context) {
+    if (rank <= 3) {
+      // Top 3 ranks get special styling
+      return Stack(
+        alignment: Alignment.center,
+        children: [
+          Container(
+            width: 40,
+            height: 40,
+            decoration: BoxDecoration(
+              gradient: RadialGradient(
+                colors: [
+                  _getRankColor(rank, colorScheme).withOpacity(0.7),
+                  _getRankColor(rank, colorScheme).withOpacity(0.1),
+                ],
+                radius: 0.85,
+              ),
+              shape: BoxShape.circle,
+            ),
+          ),
+          Container(
+            width: 34,
+            height: 34,
+            decoration: BoxDecoration(
+              color: _getRankColor(rank, colorScheme),
+              shape: BoxShape.circle,
+              boxShadow: [
+                BoxShadow(
+                  color: _getRankColor(rank, colorScheme).withOpacity(0.3),
+                  blurRadius: 4,
+                  offset: const Offset(0, 2),
+                ),
+              ],
+            ),
+            child: Center(
+              child: Text(
+                '#$rank',
+                style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                  color: Colors.white,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ),
+          ),
+        ],
+      );
+    } else {
+      // Standard ranks
+      return Container(
+        width: 36,
+        height: 36,
+        decoration: BoxDecoration(
+          color: colorScheme.surfaceVariant,
+          shape: BoxShape.circle,
+        ),
+        child: Center(
+          child: Text(
+            '#$rank',
+            style: Theme.of(context).textTheme.titleMedium?.copyWith(
+              color: colorScheme.onSurfaceVariant,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+        ),
+      );
+    }
+  }
+  
+  // Enhanced usage display
+  Widget _buildUsageDisplay(LeaderboardEntry entry, ColorScheme colorScheme, BuildContext context) {
+    final color = entry.isOnTrack ? colorScheme.tertiary : colorScheme.error;
+    
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      decoration: BoxDecoration(
+        color: color.withOpacity(0.1),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Text(
+        '${entry.totalUsageMinutes} min',
+        style: Theme.of(context).textTheme.titleSmall?.copyWith(
+          fontWeight: FontWeight.w600,
+          color: color,
+        ),
+      ),
+    );
+  }
+  
+  // Enhanced streak indicator
+  Widget _buildStreakIndicator(int days, ColorScheme colorScheme, BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      decoration: BoxDecoration(
+        color: colorScheme.tertiaryContainer.withOpacity(0.4),
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(
+            Icons.local_fire_department,
+            color: colorScheme.tertiary,
+            size: 14,
+          ),
+          const SizedBox(width: 4),
+          Text(
+            '$days ${days == 1 ? 'day' : 'days'}',
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+              color: colorScheme.onTertiaryContainer,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -149,6 +238,24 @@ class LeaderboardEntryCard extends StatelessWidget {
         return const Color(0xFFCD7F32); // Bronze
       default:
         return colorScheme.primary;
+    }
+  }
+  
+  Color _getProgressColor(LeaderboardEntry entry, ColorScheme colorScheme) {
+    if (!entry.isOnTrack) {
+      return colorScheme.error;
+    }
+    
+    // Better coloring based on progress percent
+    final progress = entry.progressPercentage;
+    if (progress < 0.3) {
+      return colorScheme.tertiary; // Best
+    } else if (progress < 0.6) {
+      return colorScheme.primary; // Good
+    } else if (progress < 0.8) {
+      return colorScheme.secondary; // Fair
+    } else {
+      return Colors.orange; // Close to limit
     }
   }
 } 
