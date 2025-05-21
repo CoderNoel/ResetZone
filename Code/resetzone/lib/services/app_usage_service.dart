@@ -1,6 +1,5 @@
 import 'dart:async';
 import 'dart:math';
-import 'package:app_usage/app_usage.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import '../models/app_usage_data.dart';
@@ -163,11 +162,30 @@ class AppUsageService extends ChangeNotifier {
   }
 
   // This method would be replaced with actual app usage data in a real app
-  Future<void> _fetchMockUsageData() async {
+  Future<void> fetchUsageData() async {
     // In a real implementation, this would use the app_usage package
     // for Android or other platform-specific APIs for iOS
     
-    // For demo purposes, we'll generate mock data
+    // For demo purposes, we're using mock data
+    generateMockUsageData();
+    notifyListeners();
+  }
+
+  // Modified method to avoid using actual app_usage package
+  Future<void> getUsageStats(DateTime startDate, DateTime endDate) async {
+    try {
+      // Using mock data instead of actual app_usage
+      generateMockUsageData();
+      notifyListeners();
+    } catch (e) {
+      // Handle any errors
+      print("Error getting app usage statistics: $e");
+    }
+  }
+  
+  // Method to be called when _fetchRealUsageData would have been called
+  Future<void> _fetchMockUsageData() async {
+    // Using mock data only
     generateMockUsageData();
     notifyListeners();
   }
@@ -290,20 +308,8 @@ class AppUsageService extends ChangeNotifier {
   // Real implementation would use this to fetch actual usage
   Future<void> getActualUsageData(BuildContext? context) async {
     try {
-      // This will only work on Android
-      if (!kIsWeb && context != null && Theme.of(context).platform == TargetPlatform.android) {
-        final DateTime endDate = DateTime.now();
-        final DateTime startDate = endDate.subtract(const Duration(days: 7));
-        
-        // This uses the app_usage plugin
-        List<AppUsageInfo> appUsageInfo = await AppUsage().getAppUsage(startDate, endDate);
-        
-        // Process and transform to our app usage model
-        // ...
-      } else {
-        // On iOS or web, fall back to mock data for now
-        generateMockUsageData();
-      }
+      // For all platforms, fall back to mock data
+      generateMockUsageData();
     } catch (e) {
       print('Failed to get app usage: $e');
       // Fall back to mock data
