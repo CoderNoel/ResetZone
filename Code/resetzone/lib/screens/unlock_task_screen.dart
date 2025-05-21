@@ -2,7 +2,6 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../services/intervention_service.dart';
-import '../services/user_preferences_service.dart';
 import '../widgets/unlock_task_card.dart';
 import '../theme/app_theme.dart';
 

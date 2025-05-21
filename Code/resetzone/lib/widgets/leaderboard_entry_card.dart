@@ -48,7 +48,7 @@ class LeaderboardEntryCard extends StatelessWidget {
                 radius: 20,
                 backgroundColor: isCurrentUser
                     ? colorScheme.primary.withOpacity(0.1)
-                    : colorScheme.surfaceVariant,
+                    : colorScheme.surfaceContainerHighest,
                 child: Icon(
                   Icons.person,
                   color: isCurrentUser 
@@ -163,7 +163,7 @@ class LeaderboardEntryCard extends StatelessWidget {
         width: 36,
         height: 36,
         decoration: BoxDecoration(
-          color: colorScheme.surfaceVariant,
+          color: colorScheme.surfaceContainerHighest,
           shape: BoxShape.circle,
         ),
         child: Center(

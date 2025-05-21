@@ -9,6 +9,7 @@ import '../widgets/day_activity_clock.dart';
 import '../widgets/schedule_calendar.dart';
 import '../widgets/usage_progress_ring.dart';
 import 'add_event_screen.dart';
+import '../services/overlay_timeout_service.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -21,52 +22,7 @@ class _HomeScreenState extends State<HomeScreen> {
   bool _showAllApps = false;
   bool _showCalendarView = false;
   DateTime _selectedDay = DateTime.now();
-  DateTime? _lastUpdated;
   
-  @override
-  void initState() {
-    super.initState();
-    // Listen for app usage updates
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      final appUsageService = Provider.of<AppUsageService>(context, listen: false);
-      appUsageService.addListener(_onDataUpdated);
-    });
-  }
-  
-  void _onDataUpdated() {
-    setState(() {
-      _lastUpdated = DateTime.now();
-    });
-    
-    // Show a snackbar notification
-    if (mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('App usage data updated'),
-          duration: Duration(seconds: 2),
-          behavior: SnackBarBehavior.floating,
-          action: SnackBarAction(
-            label: 'View',
-            onPressed: () {
-              setState(() {
-                _showAllApps = true;
-                _showCalendarView = false;
-              });
-            },
-          ),
-        ),
-      );
-    }
-  }
-  
-  @override
-  void dispose() {
-    // Remove listener
-    final appUsageService = Provider.of<AppUsageService>(context, listen: false);
-    appUsageService.removeListener(_onDataUpdated);
-    super.dispose();
-  }
-
   @override
   Widget build(BuildContext context) {
     final appUsageService = Provider.of<AppUsageService>(context);
@@ -193,6 +149,18 @@ class _HomeScreenState extends State<HomeScreen> {
                         Text(
                           '${userPrefs.userPoints} points',
                           style: theme.textTheme.bodyMedium,
+                        ),
+                        const Spacer(),
+                        IconButton(
+                          icon: const Icon(Icons.timer),
+                          onPressed: () {
+                            final overlayTimeoutService = Provider.of<OverlayTimeoutService>(
+                              context, 
+                              listen: false
+                            );
+                            overlayTimeoutService.showOverlay(context);
+                          },
+                          tooltip: '测试超时提示',
                         ),
                       ],
                     ),
@@ -555,7 +523,7 @@ class _HomeScreenState extends State<HomeScreen> {
       padding: const EdgeInsets.all(16.0),
       child: Card(
         elevation: 0,
-        color: theme.colorScheme.surfaceVariant.withOpacity(0.3),
+        color: theme.colorScheme.surfaceContainerHighest.withOpacity(0.3),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(20),
         ),
@@ -615,7 +583,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         const SizedBox(height: 8),
                         LinearProgressIndicator(
                           value: 0,
-                          backgroundColor: theme.colorScheme.surfaceVariant,
+                          backgroundColor: theme.colorScheme.surfaceContainerHighest,
                           valueColor: AlwaysStoppedAnimation<Color>(
                             theme.colorScheme.primary,
                           ),

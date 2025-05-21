@@ -76,7 +76,7 @@ class _ScheduleCalendarState extends State<ScheduleCalendar> {
             borderRadius: BorderRadius.circular(24),
           ),
           elevation: 0,
-          color: colorScheme.surfaceVariant.withOpacity(0.3),
+          color: colorScheme.surfaceContainerHighest.withOpacity(0.3),
           child: Padding(
             padding: const EdgeInsets.all(8.0),
             child: TableCalendar(
@@ -232,7 +232,7 @@ class _ScheduleCalendarState extends State<ScheduleCalendar> {
           side: BorderSide(
             color: isHappeningNow
                 ? theme.colorScheme.primary
-                : theme.colorScheme.surfaceVariant,
+                : theme.colorScheme.surfaceContainerHighest,
             width: isHappeningNow ? 2 : 1,
           ),
         ),
