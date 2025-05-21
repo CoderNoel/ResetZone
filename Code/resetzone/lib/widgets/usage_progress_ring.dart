@@ -41,7 +41,7 @@ class UsageProgressRing extends StatelessWidget {
         radius: size / 2,
         lineWidth: 14.0,
         percent: percentage,
-        backgroundColor: colorScheme.surfaceVariant,
+        backgroundColor: colorScheme.surfaceContainerHighest,
         progressColor: progressColor,
         circularStrokeCap: CircularStrokeCap.round,
         animation: true,
