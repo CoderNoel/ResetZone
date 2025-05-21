@@ -1,6 +1,5 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
 import '../widgets/timeout_overlay_widget.dart';
 import 'user_preferences_service.dart';
 import '../models/break_stats.dart';

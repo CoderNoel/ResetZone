@@ -5,7 +5,7 @@ import '../models/calendar_event.dart';
 
 class CalendarService extends ChangeNotifier {
   // Using only mock calendars and events
-  List<String> _deviceCalendars = ['Personal', 'Work', 'School']; 
+  final List<String> _deviceCalendars = ['Personal', 'Work', 'School']; 
   List<CalendarEvent> _events = [];
   List<CalendarEvent> _productiveEvents = [];
   bool _isLoading = false;
