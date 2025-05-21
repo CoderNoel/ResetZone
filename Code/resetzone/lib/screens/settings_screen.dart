@@ -4,6 +4,7 @@ import '../services/user_preferences_service.dart';
 import '../services/intervention_service.dart';
 import '../services/app_usage_service.dart';
 import '../services/overlay_timeout_service.dart';
+import '../screens/profile_edit_screen.dart';
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
@@ -304,7 +305,7 @@ class SettingsScreen extends StatelessWidget {
         radius: 26,
         backgroundColor: colorScheme.primary,
         child: Text(
-          user?.name.substring(0, 1) ?? 'U',
+          user?.name.isNotEmpty == true ? user!.name.substring(0, 1).toUpperCase() : '?',
           style: const TextStyle(
             fontSize: 20,
             fontWeight: FontWeight.bold,
@@ -313,7 +314,7 @@ class SettingsScreen extends StatelessWidget {
         ),
       ),
       title: Text(
-        user?.name ?? 'User',
+        user?.name.isNotEmpty == true ? user!.name : 'Set your name',
         style: const TextStyle(
           fontWeight: FontWeight.bold,
           fontSize: 16,
@@ -328,7 +329,10 @@ class SettingsScreen extends StatelessWidget {
       ),
       trailing: FilledButton.tonal(
         onPressed: () {
-          // Open profile edit screen
+          // Navigate to profile edit screen
+          Navigator.of(context).push(
+            MaterialPageRoute(builder: (context) => const ProfileEditScreen()),
+          );
         },
         child: const Text('Edit'),
       ),

@@ -6,6 +6,7 @@ import 'package:resetzone/screens/stats_screen.dart';
 import 'package:resetzone/screens/hobby_screen.dart';
 import 'package:resetzone/screens/leaderboard_screen.dart';
 import 'package:resetzone/screens/settings_screen.dart';
+import 'package:resetzone/screens/profile_edit_screen.dart';
 import 'package:resetzone/services/app_usage_service.dart';
 import 'package:resetzone/services/user_preferences_service.dart';
 import 'package:resetzone/services/calendar_service.dart';

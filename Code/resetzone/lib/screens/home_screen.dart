@@ -7,7 +7,7 @@ import '../services/user_preferences_service.dart';
 import '../widgets/app_usage_card.dart';
 import '../widgets/day_activity_clock.dart';
 import '../widgets/schedule_calendar.dart';
-import '../widgets/usage_progress_ring.dart';
+import '../widgets/name_input_dialog.dart';
 import 'add_event_screen.dart';
 import '../services/overlay_timeout_service.dart';
 
@@ -24,6 +24,32 @@ class _HomeScreenState extends State<HomeScreen> {
   DateTime _selectedDay = DateTime.now();
   
   @override
+  void initState() {
+    super.initState();
+    // Check if it's first launch and show name input dialog after the first frame is rendered
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _checkFirstLaunch();
+    });
+  }
+  
+  void _checkFirstLaunch() async {
+    final userPrefs = Provider.of<UserPreferencesService>(context, listen: false);
+    
+    if (userPrefs.isFirstLaunch || userPrefs.currentUser?.name.isEmpty == true) {
+      final result = await showDialog<String>(
+        context: context,
+        barrierDismissible: false,
+        builder: (context) => const NameInputDialog(),
+      );
+      
+      if (result != null && result.isNotEmpty) {
+        await userPrefs.updateUserName(result);
+        await userPrefs.setFirstLaunchComplete();
+      }
+    }
+  }
+  
+  @override
   Widget build(BuildContext context) {
     final appUsageService = Provider.of<AppUsageService>(context);
     final userPrefs = Provider.of<UserPreferencesService>(context);
@@ -32,6 +58,14 @@ class _HomeScreenState extends State<HomeScreen> {
     final usageMinutes = appUsageService.totalUsageMinutesToday;
     final goalMinutes = userPrefs.dailyUsageGoalMinutes;
     final socialMediaMinutes = appUsageService.socialMediaUsageMinutesToday;
+    
+    // Get user's name
+    final userName = userPrefs.currentUser?.name.isNotEmpty == true
+        ? userPrefs.currentUser!.name
+        : 'User';
+    
+    // Get first initial for avatar
+    final userInitial = userName.isNotEmpty ? userName[0].toUpperCase() : 'U';
     
     // Get calendar events and productive time stats
     final events = calendarService.events;
@@ -63,7 +97,7 @@ class _HomeScreenState extends State<HomeScreen> {
               radius: 16,
               backgroundColor: Theme.of(context).colorScheme.secondaryContainer,
               child: Text(
-                'NS',
+                userInitial,
                 style: TextStyle(
                   color: Theme.of(context).colorScheme.onSecondaryContainer,
                   fontWeight: FontWeight.bold,
@@ -88,6 +122,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 socialMediaMinutes, 
                 productiveMinutes, 
                 events,
+                userName,
               ),
       ),
     );
@@ -103,6 +138,7 @@ class _HomeScreenState extends State<HomeScreen> {
     int socialMediaMinutes,
     int productiveMinutes,
     List<CalendarEvent> events,
+    String userName,
   ) {
     final theme = Theme.of(context);
     
@@ -125,7 +161,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Welcome Back, Noel!',
+                      'Welcome Back, $userName!',
                       style: theme.textTheme.titleLarge,
                     ),
                     const SizedBox(height: 8),

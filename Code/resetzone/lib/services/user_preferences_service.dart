@@ -15,6 +15,7 @@ class UserPreferencesService extends ChangeNotifier {
   bool _enableHobbyReminders = true;
   int _appUsageTimeoutMinutes = 30;
   bool _enableTimeoutReminders = true;
+  bool _isFirstLaunch = true;
   
   // Daily usage goal in minutes
   int _weeklyUsageGoalMinutes = 840; // 14 hours
@@ -65,6 +66,7 @@ class UserPreferencesService extends ChangeNotifier {
   int get unlockedRewards => _unlockedRewards;
   int get appUsageTimeoutMinutes => _appUsageTimeoutMinutes;
   bool get enableTimeoutReminders => _enableTimeoutReminders;
+  bool get isFirstLaunch => _isFirstLaunch;
 
   // Create a singleton instance
   static final UserPreferencesService _instance = UserPreferencesService._internal();
@@ -83,6 +85,9 @@ class UserPreferencesService extends ChangeNotifier {
   }
 
   void _loadPreferences() {
+    // Check if it's the first launch
+    _isFirstLaunch = _prefs.getBool('has_launched_before') != true;
+    
     // Load user data
     final userJson = _prefs.getString('user_data');
     if (userJson != null && userJson.isNotEmpty) {
@@ -101,7 +106,7 @@ class UserPreferencesService extends ChangeNotifier {
       // Create a default user if none exists
       _currentUser = User(
         id: 'defaultUser',
-        name: 'User',
+        name: '',
         email: 'user@example.com',
         avatarUrl: 'assets/images/default_avatar.png',
       );
@@ -146,6 +151,19 @@ class UserPreferencesService extends ChangeNotifier {
     });
     
     await _prefs.setString('user_data', userJson);
+    notifyListeners();
+  }
+
+  Future<void> updateUserName(String name) async {
+    if (_currentUser != null) {
+      final updatedUser = _currentUser!.copyWith(name: name);
+      await saveUser(updatedUser);
+    }
+  }
+
+  Future<void> setFirstLaunchComplete() async {
+    _isFirstLaunch = false;
+    await _prefs.setBool('has_launched_before', true);
     notifyListeners();
   }
 
