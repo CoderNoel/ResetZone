@@ -1,6 +1,6 @@
 import 'dart:async';
 import 'dart:math';
-import 'package:app_usage/app_usage.dart';
+// import 'package:app_usage/app_usage.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import '../models/app_usage_data.dart';
@@ -128,8 +128,47 @@ class AppUsageService extends ChangeNotifier {
     });
   }
 
+  Timer? _refreshTimer;
+
   AppUsageService() {
     _generateWeeklyData();
+    // Start simulated real-time updates
+    startSimulatedTracking();
+  }
+
+  // Simulate real-time tracking with mock data
+  void startSimulatedTracking() {
+    // Update usage data every 30 seconds to simulate real-time tracking
+    _refreshTimer = Timer.periodic(const Duration(seconds: 30), (timer) {
+      final random = Random();
+      
+      // Simulate usage increases for random apps
+      for (int i = 0; i < 2; i++) {
+        final appIndex = random.nextInt(_todayUsage.length);
+        // Add between 1-5 minutes of usage
+        final additionalUsage = (random.nextInt(5) + 1) * 60 * 1000;
+        _todayUsage[appIndex] = AppUsageData(
+          appName: _todayUsage[appIndex].appName,
+          packageName: _todayUsage[appIndex].packageName,
+          usageTimeInMillis: _todayUsage[appIndex].usageTimeInMillis + additionalUsage,
+          appIconUrl: _todayUsage[appIndex].appIconUrl,
+          date: DateTime.now(),
+          isSocialMedia: _todayUsage[appIndex].isSocialMedia,
+        );
+      }
+      
+      // Sort by usage time (descending)
+      _todayUsage.sort((a, b) => b.usageTimeInMillis.compareTo(a.usageTimeInMillis));
+      
+      // Notify listeners to update UI
+      notifyListeners();
+    });
+  }
+
+  @override
+  void dispose() {
+    _refreshTimer?.cancel();
+    super.dispose();
   }
 
   void _generateWeeklyData() {
@@ -290,20 +329,8 @@ class AppUsageService extends ChangeNotifier {
   // Real implementation would use this to fetch actual usage
   Future<void> getActualUsageData(BuildContext? context) async {
     try {
-      // This will only work on Android
-      if (!kIsWeb && context != null && Theme.of(context).platform == TargetPlatform.android) {
-        final DateTime endDate = DateTime.now();
-        final DateTime startDate = endDate.subtract(const Duration(days: 7));
-        
-        // This uses the app_usage plugin
-        List<AppUsageInfo> appUsageInfo = await AppUsage().getAppUsage(startDate, endDate);
-        
-        // Process and transform to our app usage model
-        // ...
-      } else {
-        // On iOS or web, fall back to mock data for now
-        generateMockUsageData();
-      }
+      // Since we don't have access to the app_usage package, we'll use mock data
+      generateMockUsageData();
     } catch (e) {
       print('Failed to get app usage: $e');
       // Fall back to mock data

@@ -21,7 +21,52 @@ class _HomeScreenState extends State<HomeScreen> {
   bool _showAllApps = false;
   bool _showCalendarView = false;
   DateTime _selectedDay = DateTime.now();
+  DateTime? _lastUpdated;
   
+  @override
+  void initState() {
+    super.initState();
+    // Listen for app usage updates
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final appUsageService = Provider.of<AppUsageService>(context, listen: false);
+      appUsageService.addListener(_onDataUpdated);
+    });
+  }
+  
+  void _onDataUpdated() {
+    setState(() {
+      _lastUpdated = DateTime.now();
+    });
+    
+    // Show a snackbar notification
+    if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('App usage data updated'),
+          duration: Duration(seconds: 2),
+          behavior: SnackBarBehavior.floating,
+          action: SnackBarAction(
+            label: 'View',
+            onPressed: () {
+              setState(() {
+                _showAllApps = true;
+                _showCalendarView = false;
+              });
+            },
+          ),
+        ),
+      );
+    }
+  }
+  
+  @override
+  void dispose() {
+    // Remove listener
+    final appUsageService = Provider.of<AppUsageService>(context, listen: false);
+    appUsageService.removeListener(_onDataUpdated);
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
     final appUsageService = Provider.of<AppUsageService>(context);

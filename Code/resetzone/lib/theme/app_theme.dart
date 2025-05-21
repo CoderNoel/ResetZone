@@ -169,16 +169,6 @@ class AppTheme {
         ),
       ),
       
-      cardTheme: CardTheme(
-        elevation: 0,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(20),
-        ),
-        clipBehavior: Clip.antiAlias,
-        color: surfaceColor,
-        surfaceTintColor: surfaceTint,
-      ),
-      
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: surfaceColor,

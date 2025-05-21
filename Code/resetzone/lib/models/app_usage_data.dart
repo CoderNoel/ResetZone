@@ -1,3 +1,5 @@
+import 'package:flutter/material.dart';
+
 class AppUsageData {
   final String appName;
   final String packageName;
@@ -21,15 +23,15 @@ class AppUsageData {
   // Get usage time in hours
   double get usageTimeInHours => usageTimeInMillis / (1000 * 60 * 60);
 
-  // Get formatted usage time as string (e.g., "2h 15m")
+  // Format usage time for display
   String get formattedUsageTime {
-    final hours = (usageTimeInMillis / (1000 * 60 * 60)).floor();
-    final minutes = ((usageTimeInMillis % (1000 * 60 * 60)) / (1000 * 60)).floor();
-    
-    if (hours > 0) {
-      return '${hours}h ${minutes}m';
+    final minutes = usageTimeInMinutes;
+    if (minutes < 60) {
+      return '$minutes min';
     } else {
-      return '${minutes}m';
+      final hours = (minutes / 60).floor();
+      final remainingMinutes = minutes % 60;
+      return '$hours h ${remainingMinutes > 0 ? '$remainingMinutes min' : ''}';
     }
   }
 } 
