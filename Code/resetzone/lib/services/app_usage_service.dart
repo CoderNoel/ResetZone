@@ -1,12 +1,23 @@
 import 'dart:async';
 import 'dart:math';
-// import 'package:app_usage/app_usage.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import '../models/app_usage_data.dart';
+import 'package:usage_stats/usage_stats.dart';
+import 'package:device_info_plus/device_info_plus.dart';
+import 'package:android_intent_plus/android_intent.dart';
+import 'package:permission_handler/permission_handler.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+/// Data Mode enum to control whether we use real or sample data
+enum DataMode {
+  realData,   // Use actual usage data from the device
+  sampleData  // Use pre-generated sample data
+}
 
 class AppUsageService extends ChangeNotifier {
-  // Sample app usage data
+  // Sample app usage data for fallback
   List<AppUsageData> _todayUsage = [
     AppUsageData(
       appName: 'Instagram',
@@ -75,18 +86,67 @@ class AppUsageService extends ChangeNotifier {
   ];
 
   List<AppUsageData> _weekUsage = [];
+  
+  // Social media apps to track
   final Map<String, String> _socialMediaApps = {
     'com.instagram.android': 'Instagram',
     'com.facebook.katana': 'Facebook',
     'com.zhiliaoapp.musically': 'TikTok',
-    'com.twitter.android': 'Twitter',
+    'com.twitter.android': 'X (Twitter)',
     'com.snapchat.android': 'Snapchat',
     'com.linkedin.android': 'LinkedIn',
     'com.pinterest': 'Pinterest',
     'com.whatsapp': 'WhatsApp',
     'org.telegram.messenger': 'Telegram',
     'com.discord': 'Discord',
+    'com.google.android.youtube': 'YouTube',
+    'com.reddit.frontpage': 'Reddit',
+    'com.tencent.mm': 'WeChat',
+    'jp.naver.line.android': 'Line',
+    'com.ss.android.ugc.trill': 'TikTok',
+    'com.facebook.orca': 'Messenger',
+    'com.viber.voip': 'Viber',
+    'kik.android': 'Kik',
+    'com.tumblr': 'Tumblr',
+    'tv.twitch.android.app': 'Twitch',
+    'com.clubhouse.app': 'Clubhouse',
+    'com.vkontakte.android': 'VK',
   };
+
+  // Samsung-specific packages to track
+  final Map<String, String> _samsungApps = {
+    'com.sec.android.app.samsungapps': 'Galaxy Store',
+    'com.samsung.android.themestore': 'Galaxy Themes',
+    'com.samsung.android.game.gamehome': 'Game Launcher',
+    'com.samsung.android.oneconnect': 'SmartThings',
+    'com.samsung.android.app.contacts': 'Contacts',
+    'com.samsung.android.dialer': 'Phone',
+    'com.samsung.android.messaging': 'Messages',
+    'com.samsung.android.email.provider': 'Email',
+    'com.samsung.android.calendar': 'Calendar',
+    'com.samsung.android.app.notes': 'Notes',
+    'com.samsung.android.wellbeing': 'Digital Wellbeing',
+    'com.samsung.android.forest': 'Digital Wellbeing',
+    'com.samsung.android.app.routines': 'Routines',
+    'com.samsung.android.bixby.agent': 'Bixby',
+    'com.samsung.android.app.galaxyfinder': 'Galaxy Finder',
+    'com.samsung.android.app.camera.sticker.facearavatar.preload': 'AR Avatar',
+    'com.samsung.android.honeyboard': 'Samsung Keyboard',
+    'com.samsung.android.app.cocktailbarservice': 'Edge Panels',
+    'com.sec.android.app.shealth': 'Samsung Health',
+    'com.samsung.android.rubin.app': 'Samsung Members',
+    'com.samsung.android.service.health': 'Samsung Health Service',
+    'com.samsung.android.app.watchmanager': 'Galaxy Wearable',
+    'com.samsung.android.galaxy': 'Galaxy S25',
+    'com.samsung.android.app.social': 'Samsung Social',
+    'com.samsung.android.sm.devicesecurity': 'Device Security',
+    'com.samsung.android.app.dressroom': 'Galaxy Theme Service',
+    'com.samsung.android.mdx': 'Media and Devices',
+    'com.samsung.android.mdecservice': 'Call & Message Continuity',
+  };
+
+  // Map to store installed app names (populated dynamically)
+  final Map<String, String> _installedAppNames = {};
 
   // Getters
   List<AppUsageData> get todayUsage => _todayUsage;
@@ -112,38 +172,539 @@ class AppUsageService extends ChangeNotifier {
     return (totalMillis / (1000 * 60)).round();
   }
 
-  // Sample weekly usage data
-  List<Map<String, dynamic>> getWeeklyUsage() {
-    final now = DateTime.now();
-    final random = Random();
-    
-    return List.generate(7, (index) {
-      final day = now.subtract(Duration(days: 6 - index));
-      final usage = 60 + random.nextInt(180); // Between 1-4 hours in minutes
-      
-      return {
-        'date': day,
-        'minutes': usage,
-      };
-    });
-  }
-
   Timer? _refreshTimer;
-
+  Timer? _backgroundSyncTimer;  // New timer for background sync
+  bool _hasPermission = false;
+  bool _isSamsungDevice = false;
+  bool _isS25Ultra = false;
+  
+  // Data mode control
+  DataMode _dataMode = DataMode.realData; // Default to real data mode
+  
+  // Getter for current data mode
+  DataMode get dataMode => _dataMode;
+  
+  // Check if using real data
+  bool get isUsingRealData => _dataMode == DataMode.realData;
+  
   AppUsageService() {
+    // Initialize with mock data until we get real data
     _generateWeeklyData();
-    // Start simulated real-time updates
-    startSimulatedTracking();
+    
+    // Load saved data mode preference
+    _loadDataModePreference();
+    
+    // Request usage stats permission and start tracking
+    _initializeRealTimeTracking();
   }
 
-  // Simulate real-time tracking with mock data
+  // Load saved data mode preference
+  Future<void> _loadDataModePreference() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final useSampleData = prefs.getBool('use_sample_data') ?? false;
+      _dataMode = useSampleData ? DataMode.sampleData : DataMode.realData;
+      notifyListeners();
+    } catch (e) {
+      print('Error loading data mode preference: $e');
+    }
+  }
+  
+  // Toggle between real and sample data modes
+  Future<void> toggleDataMode() async {
+    // Switch the mode
+    _dataMode = (_dataMode == DataMode.realData) 
+        ? DataMode.sampleData 
+        : DataMode.realData;
+    
+    try {
+      // Save the preference
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setBool('use_sample_data', _dataMode == DataMode.sampleData);
+    } catch (e) {
+      print('Error saving data mode preference: $e');
+    }
+    
+    // If switching to sample data, generate mock data
+    if (_dataMode == DataMode.sampleData) {
+      // Cancel real-time updates if active
+      _refreshTimer?.cancel();
+      _backgroundSyncTimer?.cancel();
+      
+      // Generate mock data
+      generateMockUsageData();
+      _generateWeeklyData();
+    } else {
+      // Switching to real data mode
+      // Start real-time tracking if we have permission
+      if (_hasPermission) {
+        // Setup refresh timer for real-time updates
+        final refreshInterval = _isS25Ultra 
+            ? const Duration(seconds: 30)
+            : const Duration(minutes: 1);
+        
+        _refreshTimer = Timer.periodic(refreshInterval, (timer) async {
+          await fetchRealUsageData();
+        });
+        
+        // Setup background sync timer
+        _backgroundSyncTimer = Timer.periodic(
+          const Duration(minutes: 15),
+          (timer) async {
+            print('Background sync: Fetching usage stats');
+            await _updateWeeklyData();
+          }
+        );
+        
+        // Fetch initial real data
+        await fetchRealUsageData();
+      } else {
+        // Try to request permission again
+        _hasPermission = await _requestUsagePermission();
+        if (!_hasPermission) {
+          // If still no permission, fall back to sample data
+          _dataMode = DataMode.sampleData;
+          generateMockUsageData();
+        }
+      }
+    }
+    
+    notifyListeners();
+  }
+
+  // Initialize real-time tracking
+  Future<void> _initializeRealTimeTracking() async {
+    // Load installed app information
+    await _loadInstalledApps();
+    
+    // Check if this is a Samsung device
+    _isSamsungDevice = await _checkIfSamsungDevice();
+    
+    // Check specifically for S25 Ultra
+    _isS25Ultra = await _checkIfS25Ultra();
+    
+    // Request permission
+    _hasPermission = await _requestUsagePermission();
+    
+    if (_hasPermission && _dataMode == DataMode.realData) {
+      // Get initial data
+      await fetchRealUsageData();
+      
+      // Setup refresh timer to update data more frequently (real-time)
+      // Reduced to 30 seconds for S25 Ultra for near real-time updates
+      final refreshInterval = _isS25Ultra 
+          ? const Duration(seconds: 30)
+          : const Duration(minutes: 1);
+      
+      _refreshTimer = Timer.periodic(refreshInterval, (timer) async {
+        await fetchRealUsageData();
+      });
+      
+      // Setup background sync timer (replacing workmanager)
+      _backgroundSyncTimer = Timer.periodic(
+        const Duration(minutes: 15),
+        (timer) async {
+          print('Background sync: Fetching usage stats');
+          await _updateWeeklyData();
+        }
+      );
+    } else if (_dataMode == DataMode.sampleData || !_hasPermission) {
+      // If using sample data mode or no permission, use simulated data
+      startSimulatedTracking();
+    }
+  }
+
+  // Load information about installed apps
+  Future<void> _loadInstalledApps() async {
+    try {
+      // Use usage stats to get app information instead of device_apps
+      final DateTime endDate = DateTime.now();
+      final DateTime startDate = DateTime.now().subtract(const Duration(days: 7));
+      
+      final usageStats = await UsageStats.queryUsageStats(startDate, endDate);
+      
+      // Extract app names from usage stats
+      for (var usageInfo in usageStats) {
+        if (usageInfo.packageName != null && !usageInfo.packageName!.startsWith('android.')) {
+          _installedAppNames[usageInfo.packageName!] = _extractAppName(usageInfo.packageName!);
+        }
+      }
+      
+      // Add known social media apps
+      _installedAppNames.addAll(_socialMediaApps);
+      
+      // Add known Samsung apps
+      _installedAppNames.addAll(_samsungApps);
+    } catch (e) {
+      print('Error loading installed apps: $e');
+    }
+  }
+
+  // Check if the device is a Samsung phone
+  Future<bool> _checkIfSamsungDevice() async {
+    try {
+      DeviceInfoPlugin deviceInfo = DeviceInfoPlugin();
+      AndroidDeviceInfo androidInfo = await deviceInfo.androidInfo;
+      return androidInfo.manufacturer.toLowerCase() == 'samsung';
+    } catch (e) {
+      print('Error checking device manufacturer: $e');
+      return false;
+    }
+  }
+
+  // Check specifically for Samsung S25 Ultra
+  Future<bool> _checkIfS25Ultra() async {
+    try {
+      DeviceInfoPlugin deviceInfo = DeviceInfoPlugin();
+      AndroidDeviceInfo androidInfo = await deviceInfo.androidInfo;
+      
+      // The model name contains S25 Ultra
+      final isS25Ultra = androidInfo.model.toLowerCase().contains('s25') &&
+                         androidInfo.model.toLowerCase().contains('ultra');
+      
+      if (isS25Ultra) {
+        print('Detected Samsung S25 Ultra - enabling optimized tracking');
+      }
+      
+      return isS25Ultra;
+    } catch (e) {
+      print('Error checking for S25 Ultra: $e');
+      return false;
+    }
+  }
+
+  // Request usage stats permission
+  Future<bool> _requestUsagePermission() async {
+    try {
+      // Initialize UsageStats
+      await UsageStats.grantUsagePermission();
+      
+      // Enhanced permission handling for Samsung devices on Android 15
+      if (_isSamsungDevice) {
+        try {
+          // First try through permission_handler for Android 15 compatibility
+          if (_isS25Ultra) {
+            // For S25 Ultra, we need to use the permission_handler
+            final status = await Permission.systemAlertWindow.status;
+            if (status.isDenied) {
+              await Permission.systemAlertWindow.request();
+            }
+            
+            // Request package usage stats permission through settings
+            const AndroidIntent intent = AndroidIntent(
+              action: 'android.settings.USAGE_ACCESS_SETTINGS',
+            );
+            await intent.launch();
+            
+            // Give the user time to enable permissions
+            await Future.delayed(const Duration(seconds: 5));
+            
+            print('Requested usage stats permission for S25 Ultra');
+          } else {
+            // For other Samsung devices
+            const AndroidIntent intent = AndroidIntent(
+              action: 'android.settings.USAGE_ACCESS_SETTINGS',
+            );
+            await intent.launch();
+            
+            // Give the user time to enable permissions
+            await Future.delayed(const Duration(seconds: 3));
+          }
+        } catch (e) {
+          print('Failed to open settings: $e');
+        }
+      }
+      
+      // Check if we can get usage stats
+      final testStats = await UsageStats.queryUsageStats(
+        DateTime.now().subtract(const Duration(hours: 1)), 
+        DateTime.now(),
+      );
+      
+      // For S25 Ultra, we need a more thorough check
+      if (_isS25Ultra && testStats.isEmpty) {
+        // Try one more time with a different approach
+        // This instructs the user to enable the permission manually
+        print('Need manual permission for S25 Ultra');
+        
+        const AndroidIntent intent = AndroidIntent(
+          action: 'android.settings.APPLICATION_DETAILS_SETTINGS',
+          data: 'package:com.example.resetzone',
+        );
+        await intent.launch();
+        
+        // Give more time for S25 Ultra
+        await Future.delayed(const Duration(seconds: 7));
+        
+        // Check again
+        final secondTryStats = await UsageStats.queryUsageStats(
+          DateTime.now().subtract(const Duration(hours: 1)), 
+          DateTime.now(),
+        );
+        
+        return secondTryStats.isNotEmpty;
+      }
+      
+      return testStats.isNotEmpty;
+    } catch (e) {
+      print('Error requesting usage permission: $e');
+      return false;
+    }
+  }
+
+  // Open Samsung's Digital Wellbeing settings
+  Future<void> openSamsungDigitalWellbeing() async {
+    if (_isSamsungDevice) {
+      try {
+        // Try to open Samsung Digital Wellbeing
+        const AndroidIntent intent = AndroidIntent(
+          action: 'android.intent.action.VIEW',
+          data: 'com.samsung.android.wellbeing',
+        );
+        await intent.launch();
+      } catch (e) {
+        print('Error opening Samsung Digital Wellbeing: $e');
+        // Fallback to generic Digital Wellbeing
+        const AndroidIntent intent = AndroidIntent(
+          action: 'android.settings.DIGITAL_WELLBEING_SETTINGS',
+        );
+        await intent.launch();
+      }
+    }
+  }
+
+  // Helper method to safely extract totalTimeInForeground from UsageInfo
+  int _getTimeInForeground(UsageInfo info) {
+    // First try direct access to totalTimeInForeground
+    if (info.totalTimeInForeground != null) {
+      // If it's a number, return it
+      if (info.totalTimeInForeground is int) {
+        return info.totalTimeInForeground as int;
+      }
+      
+      // If it's a String, try to parse it
+      if (info.totalTimeInForeground is String) {
+        try {
+          return int.parse(info.totalTimeInForeground as String);
+        } catch (e) {
+          // Parsing failed
+        }
+      }
+    }
+    
+    // Alternative: calculate from timestamps if available
+    if (info.firstTimeStamp != null && info.lastTimeStamp != null) {
+      try {
+        final first = DateTime.fromMillisecondsSinceEpoch(int.parse(info.firstTimeStamp!));
+        final last = DateTime.fromMillisecondsSinceEpoch(int.parse(info.lastTimeStamp!));
+        return last.difference(first).inMilliseconds;
+      } catch (e) {
+        // Timestamp parsing failed
+      }
+    }
+    
+    // Default to 0 if all else fails
+    return 0;
+  }
+
+  // Extract app name from package name
+  String _extractAppName(String packageName) {
+    try {
+      final parts = packageName.split('.');
+      if (parts.length > 1) {
+        String name = parts.last;
+        // Capitalize first letter
+        return name.substring(0, 1).toUpperCase() + name.substring(1);
+      }
+      return packageName;
+    } catch (e) {
+      return packageName;
+    }
+  }
+
+  // Fetch real usage data from the device
+  Future<void> fetchRealUsageData() async {
+    // Skip if we're in sample data mode
+    if (_dataMode == DataMode.sampleData) {
+      return;
+    }
+    
+    if (!_hasPermission) {
+      // Try to request permission again
+      _hasPermission = await _requestUsagePermission();
+      if (!_hasPermission) {
+        generateMockUsageData();
+        notifyListeners();
+        return;
+      }
+    }
+
+    try {
+      // Define time range - today
+      final DateTime endDate = DateTime.now();
+      final DateTime startDate = DateTime(endDate.year, endDate.month, endDate.day); // Start of day
+      
+      // Use UsageStats for screen time data
+      final List<UsageInfo> usageInfoList = await UsageStats.queryUsageStats(startDate, endDate);
+      
+      if (usageInfoList.isEmpty) {
+        print('No usage stats returned from the device');
+        generateMockUsageData(); // Fall back to mock data
+        return;
+      }
+      
+      // Convert to our data model
+      final List<AppUsageData> realUsage = [];
+      
+      for (var usageInfo in usageInfoList) {
+        // Skip null package names
+        if (usageInfo.packageName == null) continue;
+        
+        // Skip system packages
+        if (usageInfo.packageName!.startsWith('android.')) continue;
+        
+        // Get foreground time safely
+        final timeInForeground = _getTimeInForeground(usageInfo);
+        
+        // Skip very short usages (less than 1 minute)
+        if (timeInForeground < 60000) continue;
+        
+        String appName = _getReadableAppName(usageInfo.packageName!);
+        bool isSocialMedia = _socialMediaApps.containsKey(usageInfo.packageName);
+        
+        int launchCount = 0;
+        if (usageInfo.firstTimeStamp != null && usageInfo.lastTimeStamp != null) {
+          launchCount = 1;  // Basic estimate - at least 1 launch if we have timestamps
+        }
+        
+        realUsage.add(AppUsageData(
+          appName: appName,
+          packageName: usageInfo.packageName!,
+          usageTimeInMillis: timeInForeground,
+          appIconUrl: 'assets/images/placeholder.png',
+          date: DateTime.now(),
+          isSocialMedia: isSocialMedia,
+          launchCount: launchCount,
+        ));
+      }
+      
+      // Sort by usage time (descending)
+      if (realUsage.isNotEmpty) {
+        realUsage.sort((a, b) => b.usageTimeInMillis.compareTo(a.usageTimeInMillis));
+        _todayUsage = realUsage;
+        notifyListeners();
+        
+        // Also update weekly data
+        _updateWeeklyData();
+      } else {
+        print('No valid app usage data found');
+        generateMockUsageData(); // Fall back to mock data
+      }
+    } catch (e) {
+      print('Failed to get real app usage: $e');
+      generateMockUsageData(); // Fall back to mock data
+    }
+  }
+  
+  // Get readable app name from package name
+  String _getReadableAppName(String packageName) {
+    // First check if it's a known social media app
+    if (_socialMediaApps.containsKey(packageName)) {
+      return _socialMediaApps[packageName]!;
+    }
+    
+    // Check if it's a known Samsung app
+    if (_samsungApps.containsKey(packageName)) {
+      return _samsungApps[packageName]!;
+    }
+    
+    // Check if we have the app name from installed apps
+    if (_installedAppNames.containsKey(packageName)) {
+      return _installedAppNames[packageName]!;
+    }
+    
+    // Extract app name from package name as fallback
+    return _extractAppName(packageName);
+  }
+  
+  // Update weekly data based on real usage with improved method
+  Future<void> _updateWeeklyData() async {
+    try {
+      final now = DateTime.now();
+      final List<AppUsageData> weekList = [];
+      
+      // Get data for past 7 days day-by-day
+      for (int i = 1; i <= 7; i++) {
+        final date = now.subtract(Duration(days: i));
+        final startDate = DateTime(date.year, date.month, date.day);
+        final endDate = DateTime(date.year, date.month, date.day, 23, 59, 59);
+        
+        try {
+          final List<UsageInfo> usageInfoList = 
+              await UsageStats.queryUsageStats(startDate, endDate);
+          
+          for (var usageInfo in usageInfoList) {
+            // Skip null package names
+            if (usageInfo.packageName == null) continue;
+            
+            // Skip system packages
+            if (usageInfo.packageName!.startsWith('android.')) continue;
+            
+            // Get foreground time safely
+            final timeInForeground = _getTimeInForeground(usageInfo);
+            
+            // Skip very short usages (less than 1 minute)
+            if (timeInForeground < 60000) continue;
+            
+            String appName = _getReadableAppName(usageInfo.packageName!);
+            bool isSocialMedia = _socialMediaApps.containsKey(usageInfo.packageName);
+            
+            int launchCount = 0;
+            if (usageInfo.firstTimeStamp != null && usageInfo.lastTimeStamp != null) {
+              launchCount = 1;  // Basic estimate - at least 1 launch if we have timestamps
+            }
+            
+            weekList.add(AppUsageData(
+              appName: appName,
+              packageName: usageInfo.packageName!,
+              usageTimeInMillis: timeInForeground,
+              appIconUrl: 'assets/images/placeholder.png',
+              date: date,
+              isSocialMedia: isSocialMedia,
+              launchCount: launchCount,
+            ));
+          }
+          
+        } catch (e) {
+          print('Failed to get usage for ${date.toIso8601String()}: $e');
+        }
+      }
+      
+      if (weekList.isNotEmpty) {
+        _weekUsage = weekList;
+        notifyListeners();
+      } else {
+        // If we fail to get real data for past days, generate some
+        _generateWeeklyData();
+      }
+    } catch (e) {
+      print('Failed to update weekly data: $e');
+      // If we fail to get real data, generate some mock data
+      _generateWeeklyData();
+    }
+  }
+
+  // Simulate real-time tracking with mock data when permissions aren't available
   void startSimulatedTracking() {
+    print("Using simulated data since real usage data is not available");
     // Update usage data every 30 seconds to simulate real-time tracking
     _refreshTimer = Timer.periodic(const Duration(seconds: 30), (timer) {
       final random = Random();
       
       // Simulate usage increases for random apps
       for (int i = 0; i < 2; i++) {
+        if (_todayUsage.isEmpty) break;
+        
         final appIndex = random.nextInt(_todayUsage.length);
         // Add between 1-5 minutes of usage
         final additionalUsage = (random.nextInt(5) + 1) * 60 * 1000;
@@ -168,9 +729,11 @@ class AppUsageService extends ChangeNotifier {
   @override
   void dispose() {
     _refreshTimer?.cancel();
+    _backgroundSyncTimer?.cancel();
     super.dispose();
   }
 
+  // Helper methods for mock data generation for fallback scenarios
   void _generateWeeklyData() {
     final now = DateTime.now();
     final random = Random();
@@ -201,72 +764,45 @@ class AppUsageService extends ChangeNotifier {
     notifyListeners();
   }
 
-  // This method would be replaced with actual app usage data in a real app
-  Future<void> fetchUsageData() async {
-    // In a real implementation, this would use the app_usage package
-    // for Android or other platform-specific APIs for iOS
-    
-    // For demo purposes, we're using mock data
-    generateMockUsageData();
-    notifyListeners();
-  }
-
-  // Modified method to avoid using actual app_usage package
-  Future<void> getUsageStats(DateTime startDate, DateTime endDate) async {
-    try {
-      // Using mock data instead of actual app_usage
-      generateMockUsageData();
-      notifyListeners();
-    } catch (e) {
-      // Handle any errors
-      print("Error getting app usage statistics: $e");
-    }
-  }
-  
-  // Method to be called when _fetchRealUsageData would have been called
-  Future<void> _fetchMockUsageData() async {
-    // Using mock data only
-    generateMockUsageData();
-    notifyListeners();
-  }
-
-  // Generate realistic mock app usage data
+  // Generate mock app usage data when real data is unavailable
   void generateMockUsageData() {
     final random = Random();
     final DateTime now = DateTime.now();
     final List<AppUsageData> todayList = [];
     final List<AppUsageData> weekList = [];
-
-    // Create mock data for social media apps
+    
+    // Add social media apps
     _socialMediaApps.forEach((packageName, appName) {
-      // Random usage time between 5 minutes and 2 hours
-      final usageTime = (random.nextInt(115) + 5) * 60 * 1000; // in milliseconds
+      // Generate random usage time between 5 and 90 minutes
+      final usageTime = (random.nextInt(85) + 5) * 60 * 1000;
       
       todayList.add(AppUsageData(
         appName: appName,
         packageName: packageName,
         usageTimeInMillis: usageTime,
-        appIconUrl: 'assets/images/$packageName.png',
+        appIconUrl: 'assets/images/placeholder.png',
         date: now,
         isSocialMedia: true,
       ));
       
-      // Add past week data (7 entries per app)
+      // Generate past week data
       for (int i = 1; i <= 7; i++) {
         final pastDate = now.subtract(Duration(days: i));
-        final pastUsageTime = (random.nextInt(115) + 5) * 60 * 1000;
+        // Vary usage by ±30%
+        final variation = (random.nextDouble() * 0.6) - 0.3;
+        final pastUsageTime = (usageTime * (1 + variation)).toInt();
         
         weekList.add(AppUsageData(
           appName: appName,
           packageName: packageName,
           usageTimeInMillis: pastUsageTime,
-          appIconUrl: 'assets/images/$packageName.png',
+          appIconUrl: 'assets/images/placeholder.png',
           date: pastDate,
           isSocialMedia: true,
         ));
       }
     });
-
+    
     // Add some non-social media apps
     final otherApps = {
       'com.google.android.youtube': 'YouTube',
@@ -283,7 +819,7 @@ class AppUsageService extends ChangeNotifier {
         appName: appName,
         packageName: packageName,
         usageTimeInMillis: usageTime,
-        appIconUrl: 'assets/images/$packageName.png',
+        appIconUrl: 'assets/images/placeholder.png',
         date: now,
         isSocialMedia: false,
       ));
@@ -296,7 +832,7 @@ class AppUsageService extends ChangeNotifier {
           appName: appName,
           packageName: packageName,
           usageTimeInMillis: pastUsageTime,
-          appIconUrl: 'assets/images/$packageName.png',
+          appIconUrl: 'assets/images/placeholder.png',
           date: pastDate,
           isSocialMedia: false,
         ));
@@ -309,9 +845,10 @@ class AppUsageService extends ChangeNotifier {
 
     _todayUsage = todayList;
     _weekUsage = weekList;
+    notifyListeners();
   }
 
-  // Method to get app usage for a specific date
+  // Helper method for accessing data
   List<AppUsageData> getUsageForDate(DateTime date) {
     final filtered = _weekUsage.where((app) {
       return app.date.year == date.year &&
@@ -343,18 +880,5 @@ class AppUsageService extends ChangeNotifier {
     final totalMillis = usageData.fold(
         0, (sum, app) => sum + app.usageTimeInMillis);
     return (totalMillis / (1000 * 60)).round();
-  }
-
-  // Real implementation would use this to fetch actual usage
-  Future<void> getActualUsageData(BuildContext? context) async {
-    try {
-      // Since we don't have access to the app_usage package, we'll use mock data
-      // For all platforms, fall back to mock data
-      generateMockUsageData();
-    } catch (e) {
-      print('Failed to get app usage: $e');
-      // Fall back to mock data
-      generateMockUsageData();
-    }
   }
 } 

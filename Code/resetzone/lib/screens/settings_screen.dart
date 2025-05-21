@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../services/user_preferences_service.dart';
 import '../services/intervention_service.dart';
+import '../services/app_usage_service.dart';
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
@@ -184,6 +185,40 @@ class SettingsScreen extends StatelessWidget {
                     },
                   ),
                   const SizedBox(height: 24),
+                ],
+              ),
+            ),
+            
+            // Data source section
+            SliverToBoxAdapter(
+              child: _buildSection(
+                context,
+                'Data Source',
+                [
+                  ListTile(
+                    title: const Text('Data Source'),
+                    subtitle: const Text('Toggle between real device data or sample data'),
+                    trailing: Consumer<AppUsageService>(
+                      builder: (context, usageService, child) {
+                        return Switch(
+                          value: usageService.isUsingRealData,
+                          onChanged: (value) async {
+                            await usageService.toggleDataMode();
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text(
+                                  usageService.isUsingRealData
+                                      ? 'Using real device data'
+                                      : 'Using sample data'
+                                ),
+                                duration: const Duration(seconds: 2),
+                              ),
+                            );
+                          },
+                        );
+                      },
+                    ),
+                  ),
                 ],
               ),
             ),
