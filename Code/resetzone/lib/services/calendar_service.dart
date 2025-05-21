@@ -1,13 +1,11 @@
 import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
-import 'package:device_calendar/device_calendar.dart';
 import '../models/calendar_event.dart';
 
 class CalendarService extends ChangeNotifier {
-  final DeviceCalendarPlugin _deviceCalendarPlugin = DeviceCalendarPlugin();
-  
-  List<Calendar> _deviceCalendars = [];
+  // Using only mock calendars and events
+  List<String> _deviceCalendars = ['Personal', 'Work', 'School']; 
   List<CalendarEvent> _events = [];
   List<CalendarEvent> _productiveEvents = [];
   bool _isLoading = false;
@@ -54,7 +52,7 @@ class CalendarService extends ChangeNotifier {
   ];
 
   // Getters
-  List<Calendar> get deviceCalendars => _deviceCalendars;
+  List<String> get deviceCalendars => _deviceCalendars;
   List<CalendarEvent> get events => _events;
   List<CalendarEvent> get productiveEvents => _productiveEvents;
   bool get isLoading => _isLoading;
@@ -74,27 +72,7 @@ class CalendarService extends ChangeNotifier {
       _events = List.from(_mockEvents);
       _productiveEvents = _events.where((e) => e.isProductiveActivity).toList();
       
-      // Get device calendar permissions
-      var permissionsGranted = await _deviceCalendarPlugin.hasPermissions();
-      if (permissionsGranted.isSuccess && !permissionsGranted.data!) {
-        permissionsGranted = await _deviceCalendarPlugin.requestPermissions();
-        if (!permissionsGranted.isSuccess || !permissionsGranted.data!) {
-          _error = 'Calendar permissions not granted';
-          _isLoading = false;
-          notifyListeners();
-          return;
-        }
-      }
-      
-      // Try to fetch device calendars
-      final calendarsResult = await _deviceCalendarPlugin.retrieveCalendars();
-      if (calendarsResult.isSuccess && calendarsResult.data != null) {
-        _deviceCalendars = calendarsResult.data!;
-      }
-      
-      // In a real app, we would fetch real events from the device calendar
-      // For now, we use mock data
-      
+      // Use only mock data instead of device calendar
       _isLoading = false;
       _error = null;
       notifyListeners();

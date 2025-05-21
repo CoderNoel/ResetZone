@@ -44,7 +44,7 @@ dependencies:
   # flutter_local_notifications: ^16.3.0  # For local notifications (temporarily removed)
   # app_usage: ^2.1.1           # For app usage statistics (Android only)
   table_calendar: ^3.0.9      # For calendar integration
-  device_calendar: ^4.3.2     # For device calendar integration
+  # device_calendar: ^4.3.2     # For device calendar integration
   intl: ^0.18.1               # For date formatting
 
 dev_dependencies:

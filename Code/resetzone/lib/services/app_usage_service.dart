@@ -202,11 +202,30 @@ class AppUsageService extends ChangeNotifier {
   }
 
   // This method would be replaced with actual app usage data in a real app
-  Future<void> _fetchMockUsageData() async {
+  Future<void> fetchUsageData() async {
     // In a real implementation, this would use the app_usage package
     // for Android or other platform-specific APIs for iOS
     
-    // For demo purposes, we'll generate mock data
+    // For demo purposes, we're using mock data
+    generateMockUsageData();
+    notifyListeners();
+  }
+
+  // Modified method to avoid using actual app_usage package
+  Future<void> getUsageStats(DateTime startDate, DateTime endDate) async {
+    try {
+      // Using mock data instead of actual app_usage
+      generateMockUsageData();
+      notifyListeners();
+    } catch (e) {
+      // Handle any errors
+      print("Error getting app usage statistics: $e");
+    }
+  }
+  
+  // Method to be called when _fetchRealUsageData would have been called
+  Future<void> _fetchMockUsageData() async {
+    // Using mock data only
     generateMockUsageData();
     notifyListeners();
   }
@@ -330,6 +349,7 @@ class AppUsageService extends ChangeNotifier {
   Future<void> getActualUsageData(BuildContext? context) async {
     try {
       // Since we don't have access to the app_usage package, we'll use mock data
+      // For all platforms, fall back to mock data
       generateMockUsageData();
     } catch (e) {
       print('Failed to get app usage: $e');
