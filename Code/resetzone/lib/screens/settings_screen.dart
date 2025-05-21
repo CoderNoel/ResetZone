@@ -864,6 +864,35 @@ class SettingsScreen extends StatelessWidget {
                 'ResetZone helps students build healthier screen habits through gentle, personalized interventions.',
                 textAlign: TextAlign.center,
               ),
+              const SizedBox(height: 24),
+              RichText(
+                textAlign: TextAlign.center,
+                text: TextSpan(
+                  style: TextStyle(
+                    fontSize: 14,
+                    color: colorScheme.onSurface,
+                  ),
+                  children: [
+                    const TextSpan(text: 'Made with '),
+                    WidgetSpan(
+                      child: Icon(
+                        Icons.favorite,
+                        size: 16,
+                        color: Colors.red,
+                      ),
+                    ),
+                    const TextSpan(text: ' by Team Backbenchers for COMP1100'),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 8),
+              const Text(
+                'Noel, Idris, Jose, Junde & Junpei',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
               const SizedBox(height: 16),
               Text(
                 '© 2024 Team 02',
