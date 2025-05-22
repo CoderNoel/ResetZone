@@ -39,7 +39,7 @@ class _StatsScreenState extends State<StatsScreen> {
             Container(
               margin: const EdgeInsets.symmetric(horizontal: 16),
               decoration: BoxDecoration(
-                color: colorScheme.surfaceVariant.withOpacity(0.5),
+                color: colorScheme.surfaceContainerHighest.withOpacity(0.5),
                 borderRadius: BorderRadius.circular(16),
               ),
               child: Row(
@@ -362,7 +362,7 @@ class _StatsScreenState extends State<StatsScreen> {
                           maxY: weekData.reduce((a, b) => a > b ? a : b) * 1.2,
                           barTouchData: BarTouchData(
                             touchTooltipData: BarTouchTooltipData(
-                              tooltipBgColor: colorScheme.surfaceVariant,
+                              tooltipBgColor: colorScheme.surfaceContainerHighest,
                               tooltipRoundedRadius: 12,
                               getTooltipItem: (group, groupIndex, rod, rodIndex) {
                                 return BarTooltipItem(

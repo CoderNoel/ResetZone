@@ -40,8 +40,6 @@ class AppTheme {
       onTertiary: onTertiaryColor,
       error: errorColor,
       onError: Colors.white,
-      background: backgroundColor,
-      onBackground: onSurfaceColor,
       surface: surfaceColor,
       onSurface: onSurfaceColor,
       surfaceTint: surfaceTint,
@@ -209,8 +207,8 @@ class AppTheme {
       navigationBarTheme: NavigationBarThemeData(
         backgroundColor: surfaceColor,
         indicatorColor: surfaceVariant,
-        labelTextStyle: MaterialStateProperty.resolveWith((states) {
-          if (states.contains(MaterialState.selected)) {
+        labelTextStyle: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.selected)) {
             return GoogleFonts.poppins(
               fontSize: 12,
               fontWeight: FontWeight.w500,

@@ -48,7 +48,7 @@ Early wireframes, mockups, and user interface sketches tested during Iteration 2
 
 ---
 
-### [Code](Code) <img alt="Coming Soon" src="https://img.shields.io/badge/status-coming--soon-lightgrey" />  
+### [Code](Code) 
 Source code for ResetZone app (to be developed in Iteration 3).
 
 ---

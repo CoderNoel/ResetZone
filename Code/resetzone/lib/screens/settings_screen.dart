@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../services/user_preferences_service.dart';
 import '../services/intervention_service.dart';
+import '../services/app_usage_service.dart';
+import '../services/overlay_timeout_service.dart';
+import '../screens/profile_edit_screen.dart';
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
@@ -10,6 +13,7 @@ class SettingsScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final userPrefs = Provider.of<UserPreferencesService>(context);
     final interventionService = Provider.of<InterventionService>(context);
+    final overlayTimeoutService = Provider.of<OverlayTimeoutService>(context);
     final colorScheme = Theme.of(context).colorScheme;
     
     return Scaffold(
@@ -49,6 +53,25 @@ class SettingsScreen extends StatelessWidget {
                 [
                   _buildDailyGoalTile(context, userPrefs),
                   _buildPauseIntervalTile(context, interventionService),
+                ],
+              ),
+            ),
+            
+            // Timeout section
+            SliverToBoxAdapter(
+              child: _buildSection(
+                context,
+                'App Timeout Settings',
+                [
+                  _buildTimeoutTile(context, userPrefs, overlayTimeoutService),
+                  _buildSwitchTile(
+                    context,
+                    'Enable Timeout Reminders',
+                    'Show reminders when time limits are reached',
+                    Icons.timer_off_outlined,
+                    userPrefs.enableTimeoutReminders,
+                    (value) => userPrefs.setEnableTimeoutReminders(value),
+                  ),
                 ],
               ),
             ),
@@ -187,6 +210,40 @@ class SettingsScreen extends StatelessWidget {
                 ],
               ),
             ),
+            
+            // Data source section
+            SliverToBoxAdapter(
+              child: _buildSection(
+                context,
+                'Data Source',
+                [
+                  ListTile(
+                    title: const Text('Data Source'),
+                    subtitle: const Text('Toggle between real device data or sample data'),
+                    trailing: Consumer<AppUsageService>(
+                      builder: (context, usageService, child) {
+                        return Switch(
+                          value: usageService.isUsingRealData,
+                          onChanged: (value) async {
+                            await usageService.toggleDataMode();
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text(
+                                  usageService.isUsingRealData
+                                      ? 'Using real device data'
+                                      : 'Using sample data'
+                                ),
+                                duration: const Duration(seconds: 2),
+                              ),
+                            );
+                          },
+                        );
+                      },
+                    ),
+                  ),
+                ],
+              ),
+            ),
           ],
         ),
       ),
@@ -228,7 +285,7 @@ class SettingsScreen extends StatelessWidget {
               borderRadius: BorderRadius.circular(20),
             ),
             elevation: 0,
-            color: colorScheme.surfaceVariant.withOpacity(0.3),
+            color: colorScheme.surfaceContainerHighest.withOpacity(0.3),
             child: Column(
               children: children,
             ),
@@ -248,7 +305,7 @@ class SettingsScreen extends StatelessWidget {
         radius: 26,
         backgroundColor: colorScheme.primary,
         child: Text(
-          user?.name?.substring(0, 1) ?? 'U',
+          user?.name.isNotEmpty == true ? user!.name.substring(0, 1).toUpperCase() : '?',
           style: const TextStyle(
             fontSize: 20,
             fontWeight: FontWeight.bold,
@@ -257,7 +314,7 @@ class SettingsScreen extends StatelessWidget {
         ),
       ),
       title: Text(
-        user?.name ?? 'User',
+        user?.name.isNotEmpty == true ? user!.name : 'Set your name',
         style: const TextStyle(
           fontWeight: FontWeight.bold,
           fontSize: 16,
@@ -272,7 +329,10 @@ class SettingsScreen extends StatelessWidget {
       ),
       trailing: FilledButton.tonal(
         onPressed: () {
-          // Open profile edit screen
+          // Navigate to profile edit screen
+          Navigator.of(context).push(
+            MaterialPageRoute(builder: (context) => const ProfileEditScreen()),
+          );
         },
         child: const Text('Edit'),
       ),
@@ -327,6 +387,32 @@ class SettingsScreen extends StatelessWidget {
       trailing: Icon(Icons.chevron_right, color: colorScheme.onSurfaceVariant),
       onTap: () {
         _showPauseIntervalDialog(context, interventionService);
+      },
+    );
+  }
+  
+  Widget _buildTimeoutTile(BuildContext context, UserPreferencesService userPrefs, OverlayTimeoutService overlayTimeoutService) {
+    final colorScheme = Theme.of(context).colorScheme;
+    
+    return ListTile(
+      leading: CircleAvatar(
+        backgroundColor: colorScheme.primaryContainer,
+        child: Icon(
+          Icons.timer,
+          color: colorScheme.onPrimaryContainer,
+        ),
+      ),
+      title: const Text('App Timeout Duration'),
+      subtitle: Text(
+        '${userPrefs.appUsageTimeoutMinutes} minutes',
+        style: TextStyle(
+          color: colorScheme.primary,
+          fontWeight: FontWeight.w500,
+        ),
+      ),
+      trailing: Icon(Icons.chevron_right, color: colorScheme.onSurfaceVariant),
+      onTap: () {
+        _showTimeoutDialog(context, userPrefs, overlayTimeoutService);
       },
     );
   }
@@ -590,6 +676,96 @@ class SettingsScreen extends StatelessWidget {
     );
   }
   
+  void _showTimeoutDialog(BuildContext context, UserPreferencesService userPrefs, OverlayTimeoutService overlayTimeoutService) {
+    final currentValue = userPrefs.appUsageTimeoutMinutes;
+    final ValueNotifier<int> newValue = ValueNotifier(currentValue);
+    final colorScheme = Theme.of(context).colorScheme;
+    
+    showDialog(
+      context: context,
+      builder: (context) {
+        return AlertDialog(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(24),
+          ),
+          title: Row(
+            children: [
+              Icon(Icons.timer, color: colorScheme.primary),
+              const SizedBox(width: 12),
+              const Text('App Timeout Duration'),
+            ],
+          ),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Text(
+                'Set how long the app can be used before showing a break reminder (minutes)',
+                style: TextStyle(fontSize: 14),
+              ),
+              const SizedBox(height: 32),
+              ValueListenableBuilder(
+                valueListenable: newValue,
+                builder: (context, value, child) {
+                  return Center(
+                    child: Text(
+                      '$value minutes',
+                      style: TextStyle(
+                        fontSize: 32,
+                        fontWeight: FontWeight.bold,
+                        color: colorScheme.primary,
+                      ),
+                    ),
+                  );
+                },
+              ),
+              const SizedBox(height: 16),
+              ValueListenableBuilder(
+                valueListenable: newValue,
+                builder: (context, value, child) {
+                  return Slider(
+                    value: value.toDouble(),
+                    min: 5,
+                    max: 120,
+                    divisions: 23,
+                    label: '$value minutes',
+                    onChanged: (value) {
+                      newValue.value = value.round();
+                    },
+                  );
+                },
+              ),
+              const SizedBox(height: 16),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  _buildPresetButton(context, '10 min', 10, newValue),
+                  _buildPresetButton(context, '30 min', 30, newValue),
+                  _buildPresetButton(context, '60 min', 60, newValue),
+                ],
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () {
+                Navigator.of(context).pop();
+              },
+              child: const Text('Cancel'),
+            ),
+            FilledButton(
+              onPressed: () {
+                userPrefs.setAppUsageTimeoutMinutes(newValue.value);
+                overlayTimeoutService.setTimeoutMinutes(newValue.value);
+                Navigator.of(context).pop();
+              },
+              child: const Text('Save'),
+            ),
+          ],
+        );
+      },
+    );
+  }
+  
   void _showResetConfirmationDialog(BuildContext context) {
     showDialog(
       context: context,
@@ -691,6 +867,35 @@ class SettingsScreen extends StatelessWidget {
               const Text(
                 'ResetZone helps students build healthier screen habits through gentle, personalized interventions.',
                 textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 24),
+              RichText(
+                textAlign: TextAlign.center,
+                text: TextSpan(
+                  style: TextStyle(
+                    fontSize: 14,
+                    color: colorScheme.onSurface,
+                  ),
+                  children: [
+                    const TextSpan(text: 'Made with '),
+                    WidgetSpan(
+                      child: Icon(
+                        Icons.favorite,
+                        size: 16,
+                        color: Colors.red,
+                      ),
+                    ),
+                    const TextSpan(text: ' by Team Backbenchers for COMP1100'),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 8),
+              const Text(
+                'Noel, Idris, Jose, Junde & Junpei',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontWeight: FontWeight.w500,
+                ),
               ),
               const SizedBox(height: 16),
               Text(

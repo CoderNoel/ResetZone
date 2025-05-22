@@ -206,8 +206,8 @@ class _HobbyScreenState extends State<HobbyScreen> {
         onPressed: () {
           _showCustomHobbyDialog(context);
         },
-        child: const Icon(Icons.add),
         tooltip: 'Add custom hobby',
+        child: const Icon(Icons.add),
       ),
     );
   }
@@ -333,7 +333,7 @@ class _HobbyScreenState extends State<HobbyScreen> {
           Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: colorScheme.surfaceVariant.withOpacity(0.3),
+              color: colorScheme.surfaceContainerHighest.withOpacity(0.3),
               shape: BoxShape.circle,
             ),
             child: Icon(
@@ -510,7 +510,7 @@ class _HobbyScreenState extends State<HobbyScreen> {
               ),
             ],
           ),
-        )).toList(),
+        )),
       ],
     );
   }
@@ -606,7 +606,7 @@ class _HobbyScreenState extends State<HobbyScreen> {
                           child: Container(
                             padding: const EdgeInsets.all(12),
                             decoration: BoxDecoration(
-                              color: isSelected ? colorScheme.primary : colorScheme.surfaceVariant,
+                              color: isSelected ? colorScheme.primary : colorScheme.surfaceContainerHighest,
                               shape: BoxShape.circle,
                             ),
                             child: Icon(

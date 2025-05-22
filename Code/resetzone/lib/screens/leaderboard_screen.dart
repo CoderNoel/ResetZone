@@ -158,7 +158,7 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
                     decoration: BoxDecoration(
                       color: isSelected 
                           ? colorScheme.primary.withOpacity(0.1) 
-                          : colorScheme.surfaceVariant,
+                          : colorScheme.surfaceContainerHighest,
                       shape: BoxShape.circle,
                     ),
                     child: Icon(
@@ -330,7 +330,7 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(20),
         ),
-        color: colorScheme.surfaceVariant.withOpacity(0.3),
+        color: colorScheme.surfaceContainerHighest.withOpacity(0.3),
         child: Padding(
           padding: const EdgeInsets.all(16.0),
           child: Row(
@@ -400,7 +400,7 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
             Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: colorScheme.surfaceVariant.withOpacity(0.3),
+                color: colorScheme.surfaceContainerHighest.withOpacity(0.3),
                 shape: BoxShape.circle,
               ),
               child: Icon(
@@ -538,7 +538,7 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
               children: [
                 CircleAvatar(
                   radius: 30,
-                  backgroundColor: colorScheme.surfaceVariant,
+                  backgroundColor: colorScheme.surfaceContainerHighest,
                   child: Icon(
                     Icons.person,
                     color: colorScheme.primary,
@@ -903,10 +903,10 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
               const SizedBox(height: 8),
               TextButton(
                 onPressed: () => Navigator.pop(context),
-                child: const Text('Cancel'),
                 style: TextButton.styleFrom(
                   minimumSize: const Size(double.infinity, 45),
                 ),
+                child: const Text('Cancel'),
               ),
             ],
           ),

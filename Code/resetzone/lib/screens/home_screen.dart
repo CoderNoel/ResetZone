@@ -7,8 +7,9 @@ import '../services/user_preferences_service.dart';
 import '../widgets/app_usage_card.dart';
 import '../widgets/day_activity_clock.dart';
 import '../widgets/schedule_calendar.dart';
-import '../widgets/usage_progress_ring.dart';
+import '../widgets/name_input_dialog.dart';
 import 'add_event_screen.dart';
+import '../services/overlay_timeout_service.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -21,52 +22,33 @@ class _HomeScreenState extends State<HomeScreen> {
   bool _showAllApps = false;
   bool _showCalendarView = false;
   DateTime _selectedDay = DateTime.now();
-  DateTime? _lastUpdated;
   
   @override
   void initState() {
     super.initState();
-    // Listen for app usage updates
+    // Check if it's first launch and show name input dialog after the first frame is rendered
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      final appUsageService = Provider.of<AppUsageService>(context, listen: false);
-      appUsageService.addListener(_onDataUpdated);
+      _checkFirstLaunch();
     });
   }
   
-  void _onDataUpdated() {
-    setState(() {
-      _lastUpdated = DateTime.now();
-    });
+  void _checkFirstLaunch() async {
+    final userPrefs = Provider.of<UserPreferencesService>(context, listen: false);
     
-    // Show a snackbar notification
-    if (mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('App usage data updated'),
-          duration: Duration(seconds: 2),
-          behavior: SnackBarBehavior.floating,
-          action: SnackBarAction(
-            label: 'View',
-            onPressed: () {
-              setState(() {
-                _showAllApps = true;
-                _showCalendarView = false;
-              });
-            },
-          ),
-        ),
+    if (userPrefs.isFirstLaunch || userPrefs.currentUser?.name.isEmpty == true) {
+      final result = await showDialog<String>(
+        context: context,
+        barrierDismissible: false,
+        builder: (context) => const NameInputDialog(),
       );
+      
+      if (result != null && result.isNotEmpty) {
+        await userPrefs.updateUserName(result);
+        await userPrefs.setFirstLaunchComplete();
+      }
     }
   }
   
-  @override
-  void dispose() {
-    // Remove listener
-    final appUsageService = Provider.of<AppUsageService>(context, listen: false);
-    appUsageService.removeListener(_onDataUpdated);
-    super.dispose();
-  }
-
   @override
   Widget build(BuildContext context) {
     final appUsageService = Provider.of<AppUsageService>(context);
@@ -76,6 +58,14 @@ class _HomeScreenState extends State<HomeScreen> {
     final usageMinutes = appUsageService.totalUsageMinutesToday;
     final goalMinutes = userPrefs.dailyUsageGoalMinutes;
     final socialMediaMinutes = appUsageService.socialMediaUsageMinutesToday;
+    
+    // Get user's name
+    final userName = userPrefs.currentUser?.name.isNotEmpty == true
+        ? userPrefs.currentUser!.name
+        : 'User';
+    
+    // Get first initial for avatar
+    final userInitial = userName.isNotEmpty ? userName[0].toUpperCase() : 'U';
     
     // Get calendar events and productive time stats
     final events = calendarService.events;
@@ -107,7 +97,7 @@ class _HomeScreenState extends State<HomeScreen> {
               radius: 16,
               backgroundColor: Theme.of(context).colorScheme.secondaryContainer,
               child: Text(
-                'NS',
+                userInitial,
                 style: TextStyle(
                   color: Theme.of(context).colorScheme.onSecondaryContainer,
                   fontWeight: FontWeight.bold,
@@ -132,6 +122,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 socialMediaMinutes, 
                 productiveMinutes, 
                 events,
+                userName,
               ),
       ),
     );
@@ -147,6 +138,7 @@ class _HomeScreenState extends State<HomeScreen> {
     int socialMediaMinutes,
     int productiveMinutes,
     List<CalendarEvent> events,
+    String userName,
   ) {
     final theme = Theme.of(context);
     
@@ -169,7 +161,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Welcome Back, Noel!',
+                      'Welcome Back, $userName!',
                       style: theme.textTheme.titleLarge,
                     ),
                     const SizedBox(height: 8),
@@ -193,6 +185,18 @@ class _HomeScreenState extends State<HomeScreen> {
                         Text(
                           '${userPrefs.userPoints} points',
                           style: theme.textTheme.bodyMedium,
+                        ),
+                        const Spacer(),
+                        IconButton(
+                          icon: const Icon(Icons.timer),
+                          onPressed: () {
+                            final overlayTimeoutService = Provider.of<OverlayTimeoutService>(
+                              context, 
+                              listen: false
+                            );
+                            overlayTimeoutService.showOverlay(context);
+                          },
+                          tooltip: '测试超时提示',
                         ),
                       ],
                     ),
@@ -555,7 +559,7 @@ class _HomeScreenState extends State<HomeScreen> {
       padding: const EdgeInsets.all(16.0),
       child: Card(
         elevation: 0,
-        color: theme.colorScheme.surfaceVariant.withOpacity(0.3),
+        color: theme.colorScheme.surfaceContainerHighest.withOpacity(0.3),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(20),
         ),
@@ -615,7 +619,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         const SizedBox(height: 8),
                         LinearProgressIndicator(
                           value: 0,
-                          backgroundColor: theme.colorScheme.surfaceVariant,
+                          backgroundColor: theme.colorScheme.surfaceContainerHighest,
                           valueColor: AlwaysStoppedAnimation<Color>(
                             theme.colorScheme.primary,
                           ),

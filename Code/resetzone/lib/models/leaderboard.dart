@@ -17,8 +17,8 @@ class LeaderboardGroup {
     DateTime? createdAt,
     String? iconUrl,
     this.isPublic = false,
-  }) : this.createdAt = createdAt ?? DateTime.now(),
-       this.iconUrl = iconUrl ?? 'assets/images/custom_group.png';
+  }) : createdAt = createdAt ?? DateTime.now(),
+       iconUrl = iconUrl ?? 'assets/images/custom_group.png';
 }
 
 class LeaderboardEntry {

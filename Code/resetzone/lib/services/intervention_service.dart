@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'dart:math';
 import 'package:flutter/material.dart';
-import '../models/hobby_suggestion.dart';
 
 enum UnlockTaskType {
   breathing,
@@ -71,7 +70,7 @@ class InterventionService extends ChangeNotifier {
   bool _pauseNotificationsEnabled = true;
   DateTime? _lastPauseTime;
   Timer? _pauseTimer;
-  Map<String, DateTime> _appLastOpenTime = {};
+  final Map<String, DateTime> _appLastOpenTime = {};
   
   // Getters
   int get pauseIntervalMinutes => _pauseIntervalMinutes;

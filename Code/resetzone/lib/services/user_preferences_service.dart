@@ -1,5 +1,4 @@
 import 'dart:convert';
-import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../models/user.dart';
@@ -14,6 +13,9 @@ class UserPreferencesService extends ChangeNotifier {
   bool _enableNotifications = true;
   bool _enableLeaderboards = true;
   bool _enableHobbyReminders = true;
+  int _appUsageTimeoutMinutes = 30;
+  bool _enableTimeoutReminders = true;
+  bool _isFirstLaunch = true;
   
   // Daily usage goal in minutes
   int _weeklyUsageGoalMinutes = 840; // 14 hours
@@ -62,6 +64,9 @@ class UserPreferencesService extends ChangeNotifier {
   int get streakDays => _streakDays;
   int get challengesCompleted => _challengesCompleted;
   int get unlockedRewards => _unlockedRewards;
+  int get appUsageTimeoutMinutes => _appUsageTimeoutMinutes;
+  bool get enableTimeoutReminders => _enableTimeoutReminders;
+  bool get isFirstLaunch => _isFirstLaunch;
 
   // Create a singleton instance
   static final UserPreferencesService _instance = UserPreferencesService._internal();
@@ -80,6 +85,9 @@ class UserPreferencesService extends ChangeNotifier {
   }
 
   void _loadPreferences() {
+    // Check if it's the first launch
+    _isFirstLaunch = _prefs.getBool('has_launched_before') != true;
+    
     // Load user data
     final userJson = _prefs.getString('user_data');
     if (userJson != null && userJson.isNotEmpty) {
@@ -98,7 +106,7 @@ class UserPreferencesService extends ChangeNotifier {
       // Create a default user if none exists
       _currentUser = User(
         id: 'defaultUser',
-        name: 'User',
+        name: '',
         email: 'user@example.com',
         avatarUrl: 'assets/images/default_avatar.png',
       );
@@ -123,6 +131,8 @@ class UserPreferencesService extends ChangeNotifier {
     _streakDays = _prefs.getInt('streak_days') ?? 5;
     _challengesCompleted = _prefs.getInt('challenges_completed') ?? 3;
     _unlockedRewards = _prefs.getInt('unlocked_rewards') ?? 2;
+    _appUsageTimeoutMinutes = _prefs.getInt('app_usage_timeout_minutes') ?? 30;
+    _enableTimeoutReminders = _prefs.getBool('enable_timeout_reminders') ?? true;
 
     notifyListeners();
   }
@@ -141,6 +151,19 @@ class UserPreferencesService extends ChangeNotifier {
     });
     
     await _prefs.setString('user_data', userJson);
+    notifyListeners();
+  }
+
+  Future<void> updateUserName(String name) async {
+    if (_currentUser != null) {
+      final updatedUser = _currentUser!.copyWith(name: name);
+      await saveUser(updatedUser);
+    }
+  }
+
+  Future<void> setFirstLaunchComplete() async {
+    _isFirstLaunch = false;
+    await _prefs.setBool('has_launched_before', true);
     notifyListeners();
   }
 
@@ -305,6 +328,18 @@ class UserPreferencesService extends ChangeNotifier {
   Future<void> updateSelectedInterests(List<String> interests) async {
     _selectedInterests = interests;
     await _prefs.setStringList('selected_interests', interests);
+    notifyListeners();
+  }
+
+  Future<void> setAppUsageTimeoutMinutes(int minutes) async {
+    _appUsageTimeoutMinutes = minutes;
+    await _prefs.setInt('app_usage_timeout_minutes', minutes);
+    notifyListeners();
+  }
+  
+  Future<void> setEnableTimeoutReminders(bool enabled) async {
+    _enableTimeoutReminders = enabled;
+    await _prefs.setBool('enable_timeout_reminders', enabled);
     notifyListeners();
   }
 } 

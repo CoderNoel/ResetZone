@@ -6,11 +6,13 @@ import 'package:resetzone/screens/stats_screen.dart';
 import 'package:resetzone/screens/hobby_screen.dart';
 import 'package:resetzone/screens/leaderboard_screen.dart';
 import 'package:resetzone/screens/settings_screen.dart';
+import 'package:resetzone/screens/profile_edit_screen.dart';
 import 'package:resetzone/services/app_usage_service.dart';
 import 'package:resetzone/services/user_preferences_service.dart';
 import 'package:resetzone/services/calendar_service.dart';
 import 'package:resetzone/services/intervention_service.dart';
 import 'package:resetzone/services/leaderboard_service.dart';
+import 'package:resetzone/services/overlay_timeout_service.dart';
 import 'package:resetzone/theme/app_theme.dart';
 
 void main() {
@@ -36,6 +38,7 @@ class MyApp extends StatelessWidget {
         ChangeNotifierProvider(create: (_) => CalendarService()),
         ChangeNotifierProvider(create: (_) => InterventionService()),
         ChangeNotifierProvider(create: (_) => LeaderboardService()),
+        ChangeNotifierProvider(create: (_) => OverlayTimeoutService()),
       ],
       child: MaterialApp(
         title: 'ResetZone',
@@ -94,7 +97,28 @@ class _AppNavigationState extends State<AppNavigation> {
   ];
 
   @override
+  void initState() {
+    super.initState();
+    // 加载超时设置
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final userPrefs = Provider.of<UserPreferencesService>(context, listen: false);
+      final timeoutService = Provider.of<OverlayTimeoutService>(context, listen: false);
+      timeoutService.loadTimeoutSettings(userPrefs);
+    });
+  }
+
+  @override
   Widget build(BuildContext context) {
+    // 监听超时状态
+    final timeoutService = Provider.of<OverlayTimeoutService>(context);
+    
+    if (timeoutService.isTimedOut && !timeoutService.isOverlayVisible) {
+      // 如果超时且overlay尚未显示，则显示overlay
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        timeoutService.showOverlay(context);
+      });
+    }
+    
     return Scaffold(
       body: IndexedStack(
         index: _currentIndex,
