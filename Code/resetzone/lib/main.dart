@@ -6,7 +6,6 @@ import 'package:resetzone/screens/stats_screen.dart';
 import 'package:resetzone/screens/hobby_screen.dart';
 import 'package:resetzone/screens/leaderboard_screen.dart';
 import 'package:resetzone/screens/settings_screen.dart';
-import 'package:resetzone/screens/profile_edit_screen.dart';
 import 'package:resetzone/services/app_usage_service.dart';
 import 'package:resetzone/services/user_preferences_service.dart';
 import 'package:resetzone/services/calendar_service.dart';
@@ -15,7 +14,7 @@ import 'package:resetzone/services/leaderboard_service.dart';
 import 'package:resetzone/services/overlay_timeout_service.dart';
 import 'package:resetzone/theme/app_theme.dart';
 
-void main() {
+void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   SystemChrome.setSystemUIOverlayStyle(
     const SystemUiOverlayStyle(
@@ -23,18 +22,25 @@ void main() {
       statusBarIconBrightness: Brightness.dark,
     ),
   );
-  runApp(const MyApp());
+  
+  // Initialize UserPreferencesService before starting the app
+  final userPrefs = UserPreferencesService();
+  await userPrefs.initialize();
+  
+  runApp(MyApp(userPrefs: userPrefs));
 }
 
 class MyApp extends StatelessWidget {
-  const MyApp({super.key});
+  final UserPreferencesService userPrefs;
+  
+  const MyApp({super.key, required this.userPrefs});
 
   @override
   Widget build(BuildContext context) {
     return MultiProvider(
       providers: [
         ChangeNotifierProvider(create: (_) => AppUsageService()),
-        ChangeNotifierProvider(create: (_) => UserPreferencesService()),
+        ChangeNotifierProvider.value(value: userPrefs),
         ChangeNotifierProvider(create: (_) => CalendarService()),
         ChangeNotifierProvider(create: (_) => InterventionService()),
         ChangeNotifierProvider(create: (_) => LeaderboardService()),
@@ -99,7 +105,7 @@ class _AppNavigationState extends State<AppNavigation> {
   @override
   void initState() {
     super.initState();
-    // 加载超时设置
+    // Load timeout settings
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final userPrefs = Provider.of<UserPreferencesService>(context, listen: false);
       final timeoutService = Provider.of<OverlayTimeoutService>(context, listen: false);
@@ -109,11 +115,11 @@ class _AppNavigationState extends State<AppNavigation> {
 
   @override
   Widget build(BuildContext context) {
-    // 监听超时状态
+    // Monitor timeout status
     final timeoutService = Provider.of<OverlayTimeoutService>(context);
     
     if (timeoutService.isTimedOut && !timeoutService.isOverlayVisible) {
-      // 如果超时且overlay尚未显示，则显示overlay
+      // If timeout and overlay not shown yet, show overlay
       WidgetsBinding.instance.addPostFrameCallback((_) {
         timeoutService.showOverlay(context);
       });

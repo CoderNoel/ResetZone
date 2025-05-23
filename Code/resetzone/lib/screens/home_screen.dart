@@ -35,7 +35,13 @@ class _HomeScreenState extends State<HomeScreen> {
   void _checkFirstLaunch() async {
     final userPrefs = Provider.of<UserPreferencesService>(context, listen: false);
     
-    if (userPrefs.isFirstLaunch || userPrefs.currentUser?.name.isEmpty == true) {
+    // Ensure the service is fully initialized before checking
+    if (!userPrefs.isInitialized) {
+      await userPrefs.initialize();
+    }
+    
+    // Only show the dialog if it's truly the first launch AND the user has no name
+    if (userPrefs.isFirstLaunch && (userPrefs.currentUser?.name.isEmpty ?? true)) {
       final result = await showDialog<String>(
         context: context,
         barrierDismissible: false,
