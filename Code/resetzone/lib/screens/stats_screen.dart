@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import 'package:fl_chart/fl_chart.dart';
 import '../services/app_usage_service.dart';
 import '../models/app_usage_data.dart';
+import '../widgets/app_icon_widget.dart';
 
 class StatsScreen extends StatefulWidget {
   const StatsScreen({super.key});
@@ -1581,18 +1582,9 @@ class _StatsScreenState extends State<StatsScreen> {
       padding: const EdgeInsets.only(bottom: 12.0),
       child: Row(
         children: [
-          Container(
-            width: 36,
-            height: 36,
-            decoration: BoxDecoration(
-              color: app.isSocialMedia
-                  ? colorScheme.tertiaryContainer
-                  : colorScheme.primaryContainer,
-              borderRadius: BorderRadius.circular(8),
-            ),
-            child: Center(
-              child: _getAppIcon(app.appName, colorScheme, app.isSocialMedia),
-            ),
+          AppIconWidget(
+            appIdentifier: app.appIconUrl,
+            size: 36,
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -1617,53 +1609,7 @@ class _StatsScreenState extends State<StatsScreen> {
     );
   }
   
-  Widget _getAppIcon(String appName, ColorScheme colorScheme, bool isSocialMedia) {
-    IconData iconData;
-    
-    switch(appName.toLowerCase()) {
-      case 'instagram':
-        iconData = Icons.camera_alt;
-        break;
-      case 'tiktok':
-        iconData = Icons.music_note;
-        break;
-      case 'facebook':
-        iconData = Icons.facebook;
-        break;
-      case 'whatsapp':
-        iconData = Icons.chat;
-        break;
-      case 'youtube':
-        iconData = Icons.play_circle_fill;
-        break;
-      case 'twitter':
-        iconData = Icons.flutter_dash;
-        break;
-      case 'spotify':
-        iconData = Icons.headphones;
-        break;
-      case 'chrome':
-        iconData = Icons.public;
-        break;
-      case 'gmail':
-        iconData = Icons.email;
-        break;
-      case 'maps':
-        iconData = Icons.map;
-        break;
-      default:
-        iconData = isSocialMedia ? Icons.public : Icons.apps;
-        break;
-    }
-    
-    return Icon(
-      iconData,
-      color: isSocialMedia
-        ? colorScheme.onTertiaryContainer
-        : colorScheme.onPrimaryContainer,
-      size: 20,
-    );
-  }
+
   
   // Helper method for building day stat cards
   Widget _buildDayStatCard(String title, String value, IconData icon, Color color) {

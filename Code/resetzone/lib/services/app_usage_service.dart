@@ -21,7 +21,7 @@ class AppUsageService extends ChangeNotifier {
       appName: 'Instagram',
       packageName: 'com.instagram.android',
       usageTimeInMillis: 3600000, // 1 hour
-      appIconUrl: 'assets/images/instagram.png',
+      appIconUrl: 'instagram', // Using identifier for icon generation
       date: DateTime.now(),
       isSocialMedia: true,
     ),
@@ -29,7 +29,7 @@ class AppUsageService extends ChangeNotifier {
       appName: 'TikTok',
       packageName: 'com.zhiliaoapp.musically',
       usageTimeInMillis: 2700000, // 45 minutes
-      appIconUrl: 'assets/images/tiktok.png',
+      appIconUrl: 'tiktok',
       date: DateTime.now(),
       isSocialMedia: true,
     ),
@@ -37,7 +37,7 @@ class AppUsageService extends ChangeNotifier {
       appName: 'WhatsApp',
       packageName: 'com.whatsapp',
       usageTimeInMillis: 1800000, // 30 minutes
-      appIconUrl: 'assets/images/whatsapp.png',
+      appIconUrl: 'whatsapp',
       date: DateTime.now(),
       isSocialMedia: true,
     ),
@@ -45,7 +45,7 @@ class AppUsageService extends ChangeNotifier {
       appName: 'YouTube',
       packageName: 'com.google.android.youtube',
       usageTimeInMillis: 4500000, // 1 hour 15 minutes
-      appIconUrl: 'assets/images/youtube.png',
+      appIconUrl: 'youtube',
       date: DateTime.now(),
       isSocialMedia: true,
     ),
@@ -53,7 +53,7 @@ class AppUsageService extends ChangeNotifier {
       appName: 'Gmail',
       packageName: 'com.google.android.gm',
       usageTimeInMillis: 900000, // 15 minutes
-      appIconUrl: 'assets/images/gmail.png',
+      appIconUrl: 'gmail',
       date: DateTime.now(),
       isSocialMedia: false,
     ),
@@ -61,7 +61,7 @@ class AppUsageService extends ChangeNotifier {
       appName: 'Chrome',
       packageName: 'com.android.chrome',
       usageTimeInMillis: 1200000, // 20 minutes
-      appIconUrl: 'assets/images/chrome.png',
+      appIconUrl: 'chrome',
       date: DateTime.now(),
       isSocialMedia: false,
     ),
@@ -69,7 +69,7 @@ class AppUsageService extends ChangeNotifier {
       appName: 'Spotify',
       packageName: 'com.spotify.music',
       usageTimeInMillis: 3000000, // 50 minutes
-      appIconUrl: 'assets/images/spotify.png',
+      appIconUrl: 'spotify',
       date: DateTime.now(),
       isSocialMedia: false,
     ),
@@ -77,7 +77,7 @@ class AppUsageService extends ChangeNotifier {
       appName: 'Maps',
       packageName: 'com.google.android.apps.maps',
       usageTimeInMillis: 600000, // 10 minutes
-      appIconUrl: 'assets/images/maps.png',
+      appIconUrl: 'maps',
       date: DateTime.now(),
       isSocialMedia: false,
     ),
@@ -520,6 +520,74 @@ class AppUsageService extends ChangeNotifier {
     }
   }
 
+  // Map package name to app identifier for icon generation
+  String _getAppIdentifier(String packageName) {
+    // Map of common package names to their identifiers
+    final Map<String, String> packageToIdentifier = {
+      'com.instagram.android': 'instagram',
+      'com.facebook.katana': 'facebook',
+      'com.zhiliaoapp.musically': 'tiktok',
+      'com.ss.android.ugc.trill': 'tiktok',
+      'com.twitter.android': 'twitter',
+      'com.snapchat.android': 'snapchat',
+      'com.linkedin.android': 'linkedin',
+      'com.pinterest': 'pinterest',
+      'com.whatsapp': 'whatsapp',
+      'org.telegram.messenger': 'telegram',
+      'com.discord': 'discord',
+      'com.google.android.youtube': 'youtube',
+      'com.reddit.frontpage': 'reddit',
+      'com.tencent.mm': 'whatsapp', // WeChat uses chat icon
+      'jp.naver.line.android': 'whatsapp', // Line uses chat icon
+      'com.facebook.orca': 'whatsapp', // Messenger uses chat icon
+      'com.viber.voip': 'whatsapp', // Viber uses chat icon
+      'kik.android': 'whatsapp', // Kik uses chat icon
+      'com.tumblr': 'tumblr',
+      'tv.twitch.android.app': 'twitch',
+      'com.vkontakte.android': 'facebook', // VK uses similar icon
+      'com.android.chrome': 'chrome',
+      'com.google.android.gm': 'gmail',
+      'com.spotify.music': 'spotify',
+      'com.google.android.apps.maps': 'maps',
+      'com.netflix.mediaclient': 'netflix',
+      'com.amazon.mShop.android': 'amazon',
+      'com.amazon.avod.thirdpartyclient': 'amazon', // Prime Video
+      'com.amazon.mp3': 'amazon', // Amazon Music
+      'com.uber.app': 'uber',
+      'com.lyft': 'uber', // Use similar icon for Lyft
+      'com.slack': 'slack',
+      'us.zoom.videomeetings': 'zoom',
+      'com.skype.raider': 'zoom', // Skype uses video call icon
+      'com.microsoft.teams': 'zoom', // Teams uses video call icon
+      'com.valvesoftware.android.steam.community': 'steam',
+      'com.dropbox.android': 'dropbox',
+      'com.google.android.apps.docs': 'dropbox', // Google Drive
+      'com.microsoft.office.outlook': 'gmail', // Outlook
+      'com.apple.android.music': 'spotify', // Apple Music
+      'com.soundcloud.android': 'spotify', // SoundCloud
+      'com.pandora.android': 'spotify', // Pandora
+    };
+
+    // Return the identifier if found, otherwise return a generic identifier
+    return packageToIdentifier[packageName] ?? _extractAppNameForIdentifier(packageName);
+  }
+
+  // Helper to create identifier from package name when no mapping exists
+  String _extractAppNameForIdentifier(String packageName) {
+    try {
+      final parts = packageName.split('.');
+      if (parts.length > 1) {
+        String name = parts.last.toLowerCase();
+        // Remove common suffixes
+        name = name.replaceAll(RegExp(r'(android|app|mobile|client)$'), '');
+        return name.isNotEmpty ? name : 'apps';
+      }
+      return packageName.toLowerCase();
+    } catch (e) {
+      return 'apps';
+    }
+  }
+
   // Fetch real usage data from the device
   Future<void> fetchRealUsageData() async {
     // Skip if we're in sample data mode
@@ -579,7 +647,7 @@ class AppUsageService extends ChangeNotifier {
           appName: appName,
           packageName: usageInfo.packageName!,
           usageTimeInMillis: timeInForeground,
-          appIconUrl: 'assets/images/placeholder.png',
+          appIconUrl: _getAppIdentifier(usageInfo.packageName!),
           date: DateTime.now(),
           isSocialMedia: isSocialMedia,
           launchCount: launchCount,
@@ -666,7 +734,7 @@ class AppUsageService extends ChangeNotifier {
               appName: appName,
               packageName: usageInfo.packageName!,
               usageTimeInMillis: timeInForeground,
-              appIconUrl: 'assets/images/placeholder.png',
+              appIconUrl: _getAppIdentifier(usageInfo.packageName!),
               date: date,
               isSocialMedia: isSocialMedia,
               launchCount: launchCount,
@@ -778,7 +846,7 @@ class AppUsageService extends ChangeNotifier {
         appName: appName,
         packageName: packageName,
         usageTimeInMillis: usageTime,
-        appIconUrl: 'assets/images/placeholder.png',
+        appIconUrl: _getAppIdentifier(packageName),
         date: now,
         isSocialMedia: true,
       ));
@@ -794,7 +862,7 @@ class AppUsageService extends ChangeNotifier {
           appName: appName,
           packageName: packageName,
           usageTimeInMillis: pastUsageTime,
-          appIconUrl: 'assets/images/placeholder.png',
+          appIconUrl: _getAppIdentifier(packageName),
           date: pastDate,
           isSocialMedia: true,
         ));
@@ -817,7 +885,7 @@ class AppUsageService extends ChangeNotifier {
         appName: appName,
         packageName: packageName,
         usageTimeInMillis: usageTime,
-        appIconUrl: 'assets/images/placeholder.png',
+        appIconUrl: _getAppIdentifier(packageName),
         date: now,
         isSocialMedia: false,
       ));
@@ -830,7 +898,7 @@ class AppUsageService extends ChangeNotifier {
           appName: appName,
           packageName: packageName,
           usageTimeInMillis: pastUsageTime,
-          appIconUrl: 'assets/images/placeholder.png',
+          appIconUrl: _getAppIdentifier(packageName),
           date: pastDate,
           isSocialMedia: false,
         ));

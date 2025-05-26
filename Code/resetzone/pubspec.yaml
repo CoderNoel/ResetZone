@@ -46,6 +46,7 @@ dependencies:
   device_info_plus: ^9.1.1    # For detecting device manufacturer and model
   android_intent_plus: ^4.0.3 # For launching settings and Samsung interfaces
   permission_handler: ^11.1.0 # For better permission management
+  font_awesome_flutter: ^10.7.0 # For real brand icons
 
 dev_dependencies:
   flutter_test:

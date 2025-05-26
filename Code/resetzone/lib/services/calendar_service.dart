@@ -11,45 +11,113 @@ class CalendarService extends ChangeNotifier {
   bool _isLoading = false;
   String? _error;
   
-  // Mock data for demonstration
-  final List<CalendarEvent> _mockEvents = [
-    CalendarEvent(
-      id: '1',
-      title: 'Morning Workout',
-      description: 'Cardio and strength training',
-      startTime: DateTime.now().subtract(const Duration(hours: 3)),
-      endTime: DateTime.now().subtract(const Duration(hours: 2)),
-      isProductiveActivity: true,
-      color: '#4CAF50', // Green
-    ),
-    CalendarEvent(
-      id: '2',
-      title: 'Study Session',
-      description: 'Mobile app development',
-      startTime: DateTime.now().subtract(const Duration(hours: 1)),
-      endTime: DateTime.now().add(const Duration(minutes: 30)),
-      isProductiveActivity: true,
-      color: '#6750A4', // Purple (primary)
-    ),
-    CalendarEvent(
-      id: '3',
-      title: 'Team Meeting',
-      description: 'Weekly project sync',
-      startTime: DateTime.now().add(const Duration(hours: 1)),
-      endTime: DateTime.now().add(const Duration(hours: 2)),
-      isProductiveActivity: true,
-      color: '#03A9F4', // Blue
-    ),
-    CalendarEvent(
-      id: '4',
-      title: 'Reading Time',
-      description: 'Psychology textbook chapters 5-6',
-      startTime: DateTime.now().add(const Duration(hours: 3)),
-      endTime: DateTime.now().add(const Duration(hours: 4)),
-      isProductiveActivity: true,
-      color: '#FF9800', // Orange
-    ),
-  ];
+  // Mock data for demonstration - Full day schedule 8am to 10pm
+  List<CalendarEvent> get _mockEvents {
+    final today = DateTime.now();
+    final baseDate = DateTime(today.year, today.month, today.day);
+    
+    return [
+      CalendarEvent(
+        id: '1',
+        title: 'Morning Routine',
+        description: 'Wake up and get ready for presentation day',
+        startTime: baseDate.add(const Duration(hours: 8)), // 8:00 AM
+        endTime: baseDate.add(const Duration(hours: 8, minutes: 45)), // 8:45 AM
+        isProductiveActivity: false,
+        color: '#607D8B', // Blue Grey
+      ),
+      CalendarEvent(
+        id: '2',
+        title: 'COMP1100 Tutorial',
+        description: 'Weekly programming tutorial session',
+        startTime: baseDate.add(const Duration(hours: 9)), // 9:00 AM
+        endTime: baseDate.add(const Duration(hours: 10, minutes: 30)), // 10:30 AM
+        isProductiveActivity: true,
+        color: '#9C27B0', // Purple
+      ),
+      CalendarEvent(
+        id: '3',
+        title: 'Study Session',
+        description: 'Mobile app development preparation',
+        startTime: baseDate.add(const Duration(hours: 10, minutes: 45)), // 10:45 AM
+        endTime: baseDate.add(const Duration(hours: 12)), // 12:00 PM
+        isProductiveActivity: true,
+        color: '#6750A4', // Purple (primary)
+      ),
+      CalendarEvent(
+        id: '4',
+        title: 'Lunch Break',
+        description: 'Quick lunch before presentation prep',
+        startTime: baseDate.add(const Duration(hours: 12)), // 12:00 PM
+        endTime: baseDate.add(const Duration(hours: 13)), // 1:00 PM
+        isProductiveActivity: false,
+        color: '#FF5722', // Deep Orange
+      ),
+      CalendarEvent(
+        id: '5',
+        title: 'Presentation Rehearsal',
+        description: 'Final rehearsal and prep for COMP1100 demo',
+        startTime: baseDate.add(const Duration(hours: 13)), // 1:00 PM
+        endTime: baseDate.add(const Duration(hours: 14)), // 2:00 PM
+        isProductiveActivity: true,
+        color: '#FF9800', // Orange
+      ),
+      CalendarEvent(
+        id: '6',
+        title: 'COMP1100: App Demo Presentation',
+        description: 'ResetZone app presentation - demonstrating activity clock and calendar features',
+        startTime: baseDate.add(const Duration(hours: 14)), // 2:00 PM
+        endTime: baseDate.add(const Duration(hours: 15)), // 3:00 PM
+        isProductiveActivity: true,
+        color: '#E91E63', // Pink/Red - highlight color for the presentation
+      ),
+      CalendarEvent(
+        id: '7',
+        title: 'Team Meeting',
+        description: 'Post-presentation debrief and feedback',
+        startTime: baseDate.add(const Duration(hours: 15, minutes: 15)), // 3:15 PM
+        endTime: baseDate.add(const Duration(hours: 16, minutes: 15)), // 4:15 PM
+        isProductiveActivity: true,
+        color: '#03A9F4', // Blue
+      ),
+      CalendarEvent(
+        id: '8',
+        title: 'Code Review Session',
+        description: 'Review and document presentation feedback',
+        startTime: baseDate.add(const Duration(hours: 16, minutes: 30)), // 4:30 PM
+        endTime: baseDate.add(const Duration(hours: 17, minutes: 30)), // 5:30 PM
+        isProductiveActivity: true,
+        color: '#4CAF50', // Green
+      ),
+      CalendarEvent(
+        id: '9',
+        title: 'Dinner Break',
+        description: 'Relaxing dinner after successful presentation',
+        startTime: baseDate.add(const Duration(hours: 18)), // 6:00 PM
+        endTime: baseDate.add(const Duration(hours: 19)), // 7:00 PM
+        isProductiveActivity: false,
+        color: '#FF5722', // Deep Orange
+      ),
+      CalendarEvent(
+        id: '10',
+        title: 'Personal Time',
+        description: 'Wind down and relax',
+        startTime: baseDate.add(const Duration(hours: 19, minutes: 30)), // 7:30 PM
+        endTime: baseDate.add(const Duration(hours: 21, minutes: 30)), // 9:30 PM
+        isProductiveActivity: false,
+        color: '#795548', // Brown
+      ),
+      CalendarEvent(
+        id: '11',
+        title: 'Sleep Preparation',
+        description: 'Getting ready for bed',
+        startTime: baseDate.add(const Duration(hours: 21, minutes: 30)), // 9:30 PM
+        endTime: baseDate.add(const Duration(hours: 22)), // 10:00 PM
+        isProductiveActivity: false,
+        color: '#607D8B', // Blue Grey
+      ),
+    ];
+  }
 
   // Getters
   List<String> get deviceCalendars => _deviceCalendars;

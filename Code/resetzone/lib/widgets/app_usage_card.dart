@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../models/app_usage_data.dart';
+import 'app_icon_widget.dart';
 
 class AppUsageCard extends StatelessWidget {
   final AppUsageData appData;
@@ -26,19 +27,10 @@ class AppUsageCard extends StatelessWidget {
           padding: const EdgeInsets.all(16),
           child: Row(
             children: [
-              // App icon - using an Icon widget instead of trying to load images
-              Container(
-                width: 48,
-                height: 48,
-                decoration: BoxDecoration(
-                  color: appData.isSocialMedia
-                    ? colorScheme.tertiaryContainer
-                    : colorScheme.primaryContainer,
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Center(
-                  child: _getAppIcon(appData.appName, colorScheme),
-                ),
+              // App icon - using the new enhanced AppIconWidget
+              AppIconWidget(
+                appIdentifier: appData.appIconUrl,
+                size: 48,
               ),
               const SizedBox(width: 16),
               
@@ -94,53 +86,5 @@ class AppUsageCard extends StatelessWidget {
       ),
     );
   }
-  
-  // Helper method to get appropriate icon for each app
-  Widget _getAppIcon(String appName, ColorScheme colorScheme) {
-    IconData iconData;
-    
-    switch(appName.toLowerCase()) {
-      case 'instagram':
-        iconData = Icons.camera_alt;
-        break;
-      case 'tiktok':
-        iconData = Icons.music_note;
-        break;
-      case 'facebook':
-        iconData = Icons.facebook;
-        break;
-      case 'whatsapp':
-        iconData = Icons.chat;
-        break;
-      case 'youtube':
-        iconData = Icons.play_circle_fill;
-        break;
-      case 'twitter':
-        iconData = Icons.flutter_dash;
-        break;
-      case 'spotify':
-        iconData = Icons.headphones;
-        break;
-      case 'chrome':
-        iconData = Icons.public;
-        break;
-      case 'gmail':
-        iconData = Icons.email;
-        break;
-      case 'maps':
-        iconData = Icons.map;
-        break;
-      default:
-        iconData = appData.isSocialMedia ? Icons.public : Icons.apps;
-        break;
-    }
-    
-    return Icon(
-      iconData,
-      color: appData.isSocialMedia
-        ? colorScheme.onTertiaryContainer
-        : colorScheme.onPrimaryContainer,
-      size: 24,
-    );
-  }
+
 } 

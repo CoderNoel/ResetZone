@@ -13,4 +13,4 @@ android/.gradle/
 **/xcuserdata/
 
 # Legacy src directory
-Code/src/
+Code/src/sync_with_main.sh
