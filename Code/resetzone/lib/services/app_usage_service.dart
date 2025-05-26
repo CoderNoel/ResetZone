@@ -848,13 +848,22 @@ class AppUsageService extends ChangeNotifier {
 
   // Helper method for accessing data
   List<AppUsageData> getUsageForDate(DateTime date) {
+    final now = DateTime.now();
+    
+    // If it's today, return today's usage
+    if (date.year == now.year && date.month == now.month && date.day == now.day) {
+      return _todayUsage;
+    }
+    
+    // For other dates, only return data if we have specific data for that date
     final filtered = _weekUsage.where((app) {
       return app.date.year == date.year &&
           app.date.month == date.month &&
           app.date.day == date.day;
     }).toList();
     
-    return filtered.isEmpty ? _todayUsage : filtered;
+    // Return the filtered data, or empty list if no data for that specific date
+    return filtered;
   }
 
   // Method to get only social media usage for a specific date
@@ -867,16 +876,83 @@ class AppUsageService extends ChangeNotifier {
   // Method to get total usage time for a specific date in minutes
   int getTotalUsageMinutesForDate(DateTime date) {
     final usageData = getUsageForDate(date);
-    final totalMillis = usageData.fold(
-        0, (sum, app) => sum + app.usageTimeInMillis);
-    return (totalMillis / (1000 * 60)).round();
+    if (usageData.isNotEmpty) {
+      final totalMillis = usageData.fold(
+          0, (sum, app) => sum + app.usageTimeInMillis);
+      return (totalMillis / (1000 * 60)).round();
+    }
+    
+    // Generate varied mock data for dates beyond our stored data
+    return _generateVariedUsageForDate(date);
   }
 
   // Method to get total social media usage time for a specific date in minutes
   int getSocialMediaMinutesForDate(DateTime date) {
     final usageData = getSocialMediaUsageForDate(date);
-    final totalMillis = usageData.fold(
-        0, (sum, app) => sum + app.usageTimeInMillis);
-    return (totalMillis / (1000 * 60)).round();
+    if (usageData.isNotEmpty) {
+      final totalMillis = usageData.fold(
+          0, (sum, app) => sum + app.usageTimeInMillis);
+      return (totalMillis / (1000 * 60)).round();
+    }
+    
+    // Generate varied social media data for dates beyond our stored data
+    return _generateVariedSocialMediaForDate(date);
+  }
+
+  // Generate realistic varied usage data for any date
+  int _generateVariedUsageForDate(DateTime date) {
+    final random = Random(date.millisecondsSinceEpoch ~/ 86400000); // Seed based on date for consistency
+    final now = DateTime.now();
+    final daysSinceDate = now.difference(date).inDays;
+    
+    // Weekend vs weekday patterns
+    final isWeekend = date.weekday == DateTime.saturday || date.weekday == DateTime.sunday;
+    
+    // Base usage patterns
+    int baseUsage;
+    if (isWeekend) {
+      baseUsage = 300 + random.nextInt(240); // Weekend: 300-540 minutes (5-9 hours)
+    } else {
+      baseUsage = 180 + random.nextInt(300); // Weekday: 180-480 minutes (3-8 hours)
+    }
+    
+    // Add variability based on day patterns
+    final dayOfMonth = date.day;
+    
+    // Some days are naturally higher/lower usage
+    if (dayOfMonth % 7 == 0) { // Every 7th day - "binge day"
+      baseUsage = (baseUsage * 1.4).round();
+    } else if (dayOfMonth % 11 == 0) { // Every 11th day - "low usage day"
+      baseUsage = (baseUsage * 0.6).round();
+    } else if (dayOfMonth % 3 == 0) { // Every 3rd day - slightly higher
+      baseUsage = (baseUsage * 1.1).round();
+    }
+    
+    // Add some random variation (±20%)
+    final variation = (random.nextDouble() * 0.4) - 0.2; // -20% to +20%
+    baseUsage = (baseUsage * (1 + variation)).round();
+    
+    // Ensure minimum realistic usage (at least 30 minutes)
+    baseUsage = baseUsage.clamp(30, 600); // 30 minutes to 10 hours max
+    
+    // Special cases for very recent dates vs older dates
+    if (daysSinceDate > 25) {
+      // Older dates tend to be slightly lower
+      baseUsage = (baseUsage * 0.9).round();
+    }
+    
+    return baseUsage;
+  }
+
+  // Generate realistic social media usage (typically 30-60% of total usage)
+  int _generateVariedSocialMediaForDate(DateTime date) {
+    final totalUsage = _generateVariedUsageForDate(date);
+    final random = Random(date.millisecondsSinceEpoch ~/ 86400000 + 1000); // Different seed
+    
+    // Social media typically represents 30-60% of total screen time
+    final socialMediaRatio = 0.3 + (random.nextDouble() * 0.3); // 30-60%
+    final socialMediaUsage = (totalUsage * socialMediaRatio).round();
+    
+    return socialMediaUsage.clamp(10, totalUsage); // At least 10 minutes, max total usage
   }
 } 
