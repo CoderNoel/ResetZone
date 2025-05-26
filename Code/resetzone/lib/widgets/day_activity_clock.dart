@@ -2,12 +2,50 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import '../models/calendar_event.dart';
+import '../models/app_usage_data.dart';
+
+// New enum for activity categories
+enum ActivityCategory {
+  sleep,
+  work,
+  study,
+  exercise,
+  social,
+  entertainment,
+  meals,
+  commute,
+  personal,
+  screenTime,
+  idle,
+}
+
+// Activity data model for the clock
+class ActivitySegment {
+  final ActivityCategory category;
+  final DateTime startTime;
+  final DateTime endTime;
+  final String? label;
+  final Color color;
+
+  ActivitySegment({
+    required this.category,
+    required this.startTime,
+    required this.endTime,
+    this.label,
+    required this.color,
+  });
+
+  int get durationInMinutes => endTime.difference(startTime).inMinutes;
+  double get startPercentage => (startTime.hour * 60 + startTime.minute) / (24 * 60);
+  double get endPercentage => (endTime.hour * 60 + endTime.minute) / (24 * 60);
+}
 
 class DayActivityClock extends StatelessWidget {
   final int totalScreenMinutes;
   final int productiveMinutes;
   final double size;
   final List<CalendarEvent> events;
+  final List<AppUsageData>? appUsageData;
   
   const DayActivityClock({
     super.key,
@@ -15,22 +53,23 @@ class DayActivityClock extends StatelessWidget {
     required this.productiveMinutes,
     required this.events,
     this.size = 280,
+    this.appUsageData,
   });
 
   @override
   Widget build(BuildContext context) {
-    // Color scheme from theme
     final colorScheme = Theme.of(context).colorScheme;
-    
-    // Calculate total minutes in a day
-    const totalMinutesInDay = 24 * 60;
-    
-    // Current time factor (position in day from 0.0 to 1.0)
     final now = DateTime.now();
     final minutesPassed = now.hour * 60 + now.minute;
-    final dayProgress = minutesPassed / totalMinutesInDay;
+    final dayProgress = minutesPassed / (24 * 60);
     
-    // Format time string
+    // Generate activity segments from events and usage data
+    final activitySegments = _generateActivitySegments(context);
+    
+    // Find current and next activities
+    final currentActivity = _getCurrentActivity(activitySegments, now);
+    final nextActivity = _getNextActivity(activitySegments, now);
+    
     final timeFormat = DateFormat('h:mm a');
     final currentTimeString = timeFormat.format(now);
 
@@ -46,19 +85,21 @@ class DayActivityClock extends StatelessWidget {
             height: size,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: colorScheme.surfaceContainerHighest.withOpacity(0.3),
+              color: colorScheme.surfaceContainerHighest.withOpacity(0.1),
+              border: Border.all(
+                color: colorScheme.outline.withOpacity(0.2),
+                width: 1,
+              ),
             ),
           ),
           
-          // Productive time arcs
+          // Activity segments
           CustomPaint(
             size: Size(size, size),
-            painter: ClockArcPainter(
-              events: events,
+            painter: ActivityClockPainter(
+              activitySegments: activitySegments,
               dayProgress: dayProgress,
-              screenTimeColor: colorScheme.tertiary,
-              productiveTimeColor: colorScheme.primary,
-              idleColor: Colors.transparent,
+              currentTime: now,
             ),
           ),
           
@@ -67,24 +108,29 @@ class DayActivityClock extends StatelessWidget {
             top: size / 2,
             left: size / 2,
             child: Transform.translate(
-              offset: _positionOnCircle(size / 2 - 12, dayProgress * 2 * pi - pi / 2),
+              offset: _positionOnCircle(size / 2 - 16, dayProgress * 2 * pi - pi / 2),
               child: Container(
-                width: 24,
-                height: 24,
+                width: 32,
+                height: 32,
                 decoration: BoxDecoration(
                   color: colorScheme.primary,
                   shape: BoxShape.circle,
                   border: Border.all(
                     color: colorScheme.surface,
-                    width: 4,
+                    width: 3,
                   ),
                   boxShadow: [
                     BoxShadow(
-                      color: colorScheme.shadow.withOpacity(0.3),
-                      blurRadius: 4,
+                      color: colorScheme.primary.withOpacity(0.3),
+                      blurRadius: 8,
                       offset: const Offset(0, 2),
                     ),
                   ],
+                ),
+                child: Icon(
+                  Icons.access_time,
+                  color: colorScheme.onPrimary,
+                  size: 16,
                 ),
               ),
             ),
@@ -93,16 +139,16 @@ class DayActivityClock extends StatelessWidget {
           // Center content
           Center(
             child: Container(
-              width: size * 0.65,
-              height: size * 0.65,
+              width: size * 0.55,
+              height: size * 0.55,
               decoration: BoxDecoration(
                 color: colorScheme.surface,
                 shape: BoxShape.circle,
                 boxShadow: [
                   BoxShadow(
-                    color: colorScheme.shadow.withOpacity(0.1),
-                    blurRadius: 8,
-                    offset: const Offset(0, 2),
+                    color: colorScheme.shadow.withOpacity(0.15),
+                    blurRadius: 12,
+                    offset: const Offset(0, 4),
                   ),
                 ],
               ),
@@ -111,56 +157,79 @@ class DayActivityClock extends StatelessWidget {
                 children: [
                   Text(
                     currentTimeString,
-                    style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+                    style: Theme.of(context).textTheme.titleLarge?.copyWith(
                       fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    'Balance',
-                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      color: colorScheme.onSurfaceVariant,
+                      color: colorScheme.primary,
                     ),
                   ),
                   const SizedBox(height: 4),
-                  Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      _buildLegendItem(
-                        context, 
-                        colorScheme.primary, 
-                        '$productiveMinutes min',
-                        'Productive'
+                  if (currentActivity != null) ...[
+                    Text(
+                      'Currently',
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        color: colorScheme.onSurfaceVariant,
+                        fontSize: 10,
                       ),
-                      const SizedBox(width: 12),
-                      _buildLegendItem(
-                        context, 
-                        colorScheme.tertiary, 
-                        '$totalScreenMinutes min',
-                        'Screen Time'
+                    ),
+                    Text(
+                      _getActivityLabel(currentActivity.category),
+                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                        fontWeight: FontWeight.w600,
+                        color: currentActivity.color,
                       ),
-                    ],
-                  ),
+                      textAlign: TextAlign.center,
+                    ),
+                  ] else ...[
+                    Text(
+                      'Free Time',
+                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                        fontWeight: FontWeight.w600,
+                        color: colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
+                  if (nextActivity != null) ...[
+                    const SizedBox(height: 4),
+                    Text(
+                      'Next: ${_getActivityLabel(nextActivity.category)}',
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        color: colorScheme.onSurfaceVariant,
+                        fontSize: 10,
+                      ),
+                      textAlign: TextAlign.center,
+                    ),
+                    Text(
+                      timeFormat.format(nextActivity.startTime),
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        color: nextActivity.color,
+                        fontSize: 10,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ],
                 ],
               ),
             ),
           ),
           
-          // Hour marks
-          ...List.generate(12, (index) {
-            final angle = index * (pi / 6) - (pi / 2);
+          // Hour marks and labels
+          ...List.generate(24, (index) {
+            final angle = index * (pi / 12) - (pi / 2);
+            final isMainHour = index % 6 == 0; // 12, 6 AM/PM
+            final isMajorHour = index % 3 == 0; // Every 3 hours
+            
             return Positioned(
               top: size / 2,
               left: size / 2,
               child: Transform.translate(
-                offset: _positionOnCircle(size / 2 - 12, angle),
+                offset: _positionOnCircle(size / 2 - (isMainHour ? 20 : 16), angle),
                 child: Container(
-                  width: 4,
-                  height: 4,
+                  width: isMainHour ? 6 : (isMajorHour ? 4 : 2),
+                  height: isMainHour ? 6 : (isMajorHour ? 4 : 2),
                   decoration: BoxDecoration(
-                    color: index % 3 == 0 
-                        ? colorScheme.onSurfaceVariant
-                        : colorScheme.onSurfaceVariant.withOpacity(0.5),
+                    color: isMainHour
+                        ? colorScheme.primary
+                        : colorScheme.onSurfaceVariant.withOpacity(isMajorHour ? 0.7 : 0.3),
                     shape: BoxShape.circle,
                   ),
                 ),
@@ -168,23 +237,26 @@ class DayActivityClock extends StatelessWidget {
             );
           }),
           
-          // Hour labels (for major hours)
-          ...List.generate(4, (index) {
-            final hours = [12, 3, 6, 9];
+          // Hour labels for main hours (12, 6)
+          ...List.generate(2, (index) {
+            final hours = [12, 6];
+            final labels = ['12', '6'];
             final angle = hours[index] * (pi / 6) - (pi / 2);
             return Positioned(
               top: size / 2,
               left: size / 2,
               child: Transform.translate(
-                offset: _positionOnCircle(size / 2 - 28, angle),
+                offset: _positionOnCircle(size / 2 - 35, angle),
                 child: Container(
-                  width: 28,
-                  height: 20,
+                  width: 20,
+                  height: 16,
                   alignment: Alignment.center,
                   child: Text(
-                    '${hours[index]}',
+                    labels[index],
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
                       fontWeight: FontWeight.bold,
+                      fontSize: 10,
+                      color: colorScheme.primary,
                     ),
                   ),
                 ),
@@ -195,6 +267,182 @@ class DayActivityClock extends StatelessWidget {
       ),
     );
   }
+
+  List<ActivitySegment> _generateActivitySegments(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+    final segments = <ActivitySegment>[];
+    
+    // Add sleep periods (assuming 11 PM - 7 AM)
+    final today = DateTime.now();
+    final sleepStart = DateTime(today.year, today.month, today.day - 1, 23, 0);
+    final sleepEnd = DateTime(today.year, today.month, today.day, 7, 0);
+    
+    if (sleepEnd.isAfter(DateTime.now().subtract(const Duration(days: 1)))) {
+      segments.add(ActivitySegment(
+        category: ActivityCategory.sleep,
+        startTime: sleepStart,
+        endTime: sleepEnd,
+        label: 'Sleep',
+        color: Colors.indigo.shade300,
+      ));
+    }
+    
+    // Convert calendar events to activity segments
+    for (final event in events) {
+      final category = _categorizeEvent(event);
+      segments.add(ActivitySegment(
+        category: category,
+        startTime: event.startTime,
+        endTime: event.endTime,
+        label: event.title,
+        color: _getCategoryColor(category, colorScheme),
+      ));
+    }
+    
+    // Add screen time segments (distributed throughout the day)
+    if (totalScreenMinutes > 0 && appUsageData != null) {
+      _addScreenTimeSegments(segments, colorScheme);
+    }
+    
+    // Sort segments by start time
+    segments.sort((a, b) => a.startTime.compareTo(b.startTime));
+    
+    return segments;
+  }
+
+  void _addScreenTimeSegments(List<ActivitySegment> segments, ColorScheme colorScheme) {
+    // Add social media and entertainment as distinct segments
+    final socialMediaTime = appUsageData?.where((app) => app.isSocialMedia).fold<int>(
+      0, (sum, app) => sum + app.usageTimeInMinutes) ?? 0;
+    
+    if (socialMediaTime > 0) {
+      // Distribute social media usage across typical usage periods
+      final usagePeriods = [
+        [8, 0, 30], // Morning scroll
+        [12, 30, 20], // Lunch break
+        [18, 0, 40], // Evening
+        [21, 0, socialMediaTime - 90], // Night
+      ];
+      
+      for (final period in usagePeriods) {
+        if (period[2] > 0) {
+          final start = DateTime(DateTime.now().year, DateTime.now().month, DateTime.now().day, period[0], period[1]);
+          final end = start.add(Duration(minutes: period[2]));
+          
+          segments.add(ActivitySegment(
+            category: ActivityCategory.social,
+            startTime: start,
+            endTime: end,
+            label: 'Social Media',
+            color: colorScheme.secondary,
+          ));
+        }
+      }
+    }
+  }
+
+  ActivityCategory _categorizeEvent(CalendarEvent event) {
+    final title = event.title.toLowerCase();
+    final description = event.description.toLowerCase();
+    
+    if (title.contains('gym') || title.contains('workout') || title.contains('exercise') ||
+        title.contains('run') || title.contains('fitness')) {
+      return ActivityCategory.exercise;
+    }
+    
+    if (title.contains('class') || title.contains('lecture') || title.contains('study') ||
+        title.contains('homework') || title.contains('assignment')) {
+      return ActivityCategory.study;
+    }
+    
+    if (title.contains('work') || title.contains('meeting') || title.contains('office')) {
+      return ActivityCategory.work;
+    }
+    
+    if (title.contains('lunch') || title.contains('dinner') || title.contains('breakfast') ||
+        title.contains('meal') || title.contains('eat')) {
+      return ActivityCategory.meals;
+    }
+    
+    if (title.contains('commute') || title.contains('drive') || title.contains('bus') ||
+        title.contains('train') || title.contains('travel')) {
+      return ActivityCategory.commute;
+    }
+    
+    return event.isProductiveActivity ? ActivityCategory.work : ActivityCategory.personal;
+  }
+
+  Color _getCategoryColor(ActivityCategory category, ColorScheme colorScheme) {
+    switch (category) {
+      case ActivityCategory.sleep:
+        return Colors.indigo.shade300;
+      case ActivityCategory.work:
+        return colorScheme.primary;
+      case ActivityCategory.study:
+        return Colors.blue.shade400;
+      case ActivityCategory.exercise:
+        return Colors.green.shade400;
+      case ActivityCategory.social:
+        return colorScheme.secondary;
+      case ActivityCategory.entertainment:
+        return Colors.purple.shade300;
+      case ActivityCategory.meals:
+        return Colors.orange.shade300;
+      case ActivityCategory.commute:
+        return Colors.brown.shade300;
+      case ActivityCategory.personal:
+        return colorScheme.tertiary;
+      case ActivityCategory.screenTime:
+        return colorScheme.error;
+      case ActivityCategory.idle:
+        return colorScheme.surfaceContainerHighest;
+    }
+  }
+
+  String _getActivityLabel(ActivityCategory category) {
+    switch (category) {
+      case ActivityCategory.sleep:
+        return 'Sleeping';
+      case ActivityCategory.work:
+        return 'Working';
+      case ActivityCategory.study:
+        return 'Studying';
+      case ActivityCategory.exercise:
+        return 'Exercise';
+      case ActivityCategory.social:
+        return 'Social Media';
+      case ActivityCategory.entertainment:
+        return 'Entertainment';
+      case ActivityCategory.meals:
+        return 'Meal Time';
+      case ActivityCategory.commute:
+        return 'Commuting';
+      case ActivityCategory.personal:
+        return 'Personal Time';
+      case ActivityCategory.screenTime:
+        return 'Screen Time';
+      case ActivityCategory.idle:
+        return 'Free Time';
+    }
+  }
+
+  ActivitySegment? _getCurrentActivity(List<ActivitySegment> segments, DateTime now) {
+    for (final segment in segments) {
+      if (now.isAfter(segment.startTime) && now.isBefore(segment.endTime)) {
+        return segment;
+      }
+    }
+    return null;
+  }
+
+  ActivitySegment? _getNextActivity(List<ActivitySegment> segments, DateTime now) {
+    for (final segment in segments) {
+      if (segment.startTime.isAfter(now)) {
+        return segment;
+      }
+    }
+    return null;
+  }
   
   Offset _positionOnCircle(double radius, double angle) {
     return Offset(
@@ -202,119 +450,78 @@ class DayActivityClock extends StatelessWidget {
       radius * sin(angle),
     );
   }
-  
-  Widget _buildLegendItem(
-    BuildContext context,
-    Color color,
-    String value,
-    String label,
-  ) {
-    return Column(
-      children: [
-        Row(
-          children: [
-            Container(
-              width: 8,
-              height: 8,
-              decoration: BoxDecoration(
-                color: color,
-                shape: BoxShape.circle,
-              ),
-            ),
-            const SizedBox(width: 4),
-            Text(
-              value,
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-          ],
-        ),
-        Text(
-          label,
-          style: Theme.of(context).textTheme.bodySmall?.copyWith(
-            color: Theme.of(context).colorScheme.onSurfaceVariant,
-            fontSize: 10,
-          ),
-        ),
-      ],
-    );
-  }
 }
 
-class ClockArcPainter extends CustomPainter {
-  final List<CalendarEvent> events;
+class ActivityClockPainter extends CustomPainter {
+  final List<ActivitySegment> activitySegments;
   final double dayProgress;
-  final Color screenTimeColor;
-  final Color productiveTimeColor;
-  final Color idleColor;
+  final DateTime currentTime;
   
-  ClockArcPainter({
-    required this.events,
+  ActivityClockPainter({
+    required this.activitySegments,
     required this.dayProgress,
-    required this.screenTimeColor,
-    required this.productiveTimeColor,
-    required this.idleColor,
+    required this.currentTime,
   });
   
   @override
   void paint(Canvas canvas, Size size) {
     final center = Offset(size.width / 2, size.height / 2);
-    final radius = size.width / 2 - 4;
+    final radius = size.width / 2 - 8;
     
-    // Draw screen time arc
-    final screenTimePaint = Paint()
-      ..color = screenTimeColor
+    // Draw activity segments
+    for (final segment in activitySegments) {
+      _drawActivitySegment(canvas, center, radius, segment);
+    }
+    
+    // Draw progress indicator for current time
+    _drawTimeProgress(canvas, center, radius);
+  }
+
+  void _drawActivitySegment(Canvas canvas, Offset center, double radius, ActivitySegment segment) {
+    final paint = Paint()
+      ..color = segment.color
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 12
+      ..strokeWidth = 16
       ..strokeCap = StrokeCap.round;
     
-    // Screen time is represented as a percentage of the day so far
-    const totalMinutesInDay = 24 * 60;
-    const totalMinutesPast8am = 16 * 60; // 16 hours from 8 AM to midnight
+    // Calculate angles (starting from top, going clockwise)
+    final startAngle = segment.startPercentage * 2 * pi - pi / 2;
+    final sweepAngle = (segment.endPercentage - segment.startPercentage) * 2 * pi;
     
-    // Calculate screen time percentage (relative to active hours, not full day)
-    final screenTimePerc = min(1.0, events.isEmpty
-        ? 0.0
-        : events.fold<int>(
-            0, (sum, e) => sum + e.durationInMinutes) / totalMinutesPast8am);
-    
-    // Draw from -90 degrees (12 o'clock position) for screenTimePerc * 2π radians
-    canvas.drawArc(
-      Rect.fromCircle(center: center, radius: radius),
-      -pi / 2, // Start from top (12 o'clock)
-      screenTimePerc * 2 * pi, // Arc angle
-      false,
-      screenTimePaint,
-    );
-    
-    // Draw productive time arcs
-    final productiveTimePaint = Paint()
-      ..color = productiveTimeColor
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 12
-      ..strokeCap = StrokeCap.round;
-    
-    // Draw productive time segments
-    for (final event in events.where((e) => e.isProductiveActivity)) {
-      // Convert event times to percentage of day (0.0 to 1.0)
-      final startPerc = _timeToPercentage(event.startTime);
-      final endPerc = _timeToPercentage(event.endTime);
-      
-      // Draw the productive time arc
+    // Only draw if the segment has a meaningful duration
+    if (sweepAngle > 0.001) {
       canvas.drawArc(
         Rect.fromCircle(center: center, radius: radius),
-        -pi / 2 + startPerc * 2 * pi, // Start angle
-        (endPerc - startPerc) * 2 * pi, // Arc angle
+        startAngle,
+        sweepAngle,
         false,
-        productiveTimePaint,
+        paint,
       );
     }
   }
 
-  // Convert a DateTime to a percentage of the day (0.0 to 1.0)
-  double _timeToPercentage(DateTime time) {
-    return (time.hour * 60 + time.minute) / (24 * 60);
+  void _drawTimeProgress(Canvas canvas, Offset center, double radius) {
+    // Draw a subtle background circle for the full day
+    final backgroundPaint = Paint()
+      ..color = Colors.grey.withOpacity(0.1)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2;
+    
+    canvas.drawCircle(center, radius + 10, backgroundPaint);
+    
+    // Draw progress arc for time elapsed today
+    final progressPaint = Paint()
+      ..color = Colors.grey.withOpacity(0.3)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2;
+    
+    canvas.drawArc(
+      Rect.fromCircle(center: center, radius: radius + 10),
+      -pi / 2, // Start from top
+      dayProgress * 2 * pi, // Progress arc
+      false,
+      progressPaint,
+    );
   }
   
   @override

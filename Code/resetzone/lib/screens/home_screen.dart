@@ -6,6 +6,7 @@ import '../services/calendar_service.dart';
 import '../services/user_preferences_service.dart';
 import '../widgets/app_usage_card.dart';
 import '../widgets/day_activity_clock.dart';
+import '../widgets/activity_legend.dart';
 import '../widgets/schedule_calendar.dart';
 import '../widgets/name_input_dialog.dart';
 import 'add_event_screen.dart';
@@ -229,55 +230,70 @@ class _HomeScreenState extends State<HomeScreen> {
                 totalScreenMinutes: usageMinutes,
                 productiveMinutes: productiveMinutes,
                 events: events,
+                appUsageData: appUsageService.todayUsage,
                 size: 280,
               ),
             ),
           ),
           
-          // Usage Stats Cards
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16.0),
-            child: Row(
-              children: [
-                _buildStatCard(
-                  context,
-                  'Screen Time',
-                  '$usageMinutes min',
-                  Icons.smartphone,
-                  theme.colorScheme.tertiary,
-                ),
-                const SizedBox(width: 16),
-                _buildStatCard(
-                  context,
-                  'Productive',
-                  '$productiveMinutes min',
-                  Icons.check_circle_outline,
-                  theme.colorScheme.primary,
-                ),
-              ],
-            ),
+          // Activity Legend
+          const Padding(
+            padding: EdgeInsets.symmetric(horizontal: 16.0),
+            child: ActivityLegend(),
           ),
           
-          const SizedBox(height: 8),
-          
+          // Daily Stats Cards
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16.0),
-            child: Row(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                _buildStatCard(
-                  context,
-                  'Social Media',
-                  '$socialMediaMinutes min',
-                  Icons.public,
-                  theme.colorScheme.secondary,
+                const SizedBox(height: 8),
+                Text(
+                  'Today\'s Summary',
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
-                const SizedBox(width: 16),
-                _buildStatCard(
-                  context,
-                  'Remaining',
-                  '${goalMinutes - usageMinutes > 0 ? goalMinutes - usageMinutes : 0} min',
-                  Icons.timer,
-                  theme.colorScheme.error,
+                const SizedBox(height: 12),
+                Row(
+                  children: [
+                    _buildStatCard(
+                      context,
+                      'Productive Time',
+                      '$productiveMinutes min',
+                      Icons.trending_up,
+                      Colors.green.shade400,
+                    ),
+                    const SizedBox(width: 12),
+                    _buildStatCard(
+                      context,
+                      'Screen Time',
+                      '$usageMinutes min',
+                      Icons.smartphone,
+                      theme.colorScheme.secondary,
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                Row(
+                  children: [
+                    _buildStatCard(
+                      context,
+                      'Social Media',
+                      '$socialMediaMinutes min',
+                      Icons.public,
+                      Colors.purple.shade300,
+                    ),
+                    const SizedBox(width: 12),
+                    _buildStatCard(
+                      context,
+                      'Balance Score',
+                      '${_calculateBalanceScore(productiveMinutes, usageMinutes)}/100',
+                      Icons.balance,
+                      _getBalanceScoreColor(productiveMinutes, usageMinutes, theme),
+                    ),
+                  ],
                 ),
               ],
             ),
@@ -765,5 +781,33 @@ class _HomeScreenState extends State<HomeScreen> {
         );
       },
     );
+  }
+
+  int _calculateBalanceScore(int productiveMinutes, int screenMinutes) {
+    if (productiveMinutes == 0 && screenMinutes == 0) return 50;
+    
+    // Calculate ratio of productive time to total time
+    final totalTime = productiveMinutes + screenMinutes;
+    final productiveRatio = productiveMinutes / totalTime;
+    
+    // Score based on productive ratio (higher productive time = higher score)
+    final baseScore = (productiveRatio * 100).round();
+    
+    // Bonus for maintaining good habits (productive time >= 2 hours gets bonus)
+    final bonus = productiveMinutes >= 120 ? 10 : 0;
+    
+    // Penalty for excessive screen time (> 6 hours)
+    final penalty = screenMinutes > 360 ? 20 : 0;
+    
+    return (baseScore + bonus - penalty).clamp(0, 100);
+  }
+
+  Color _getBalanceScoreColor(int productiveMinutes, int screenMinutes, ThemeData theme) {
+    final score = _calculateBalanceScore(productiveMinutes, screenMinutes);
+    
+    if (score >= 80) return Colors.green.shade400;
+    if (score >= 60) return Colors.orange.shade400;
+    if (score >= 40) return Colors.orange.shade600;
+    return Colors.red.shade400;
   }
 } 
