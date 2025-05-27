@@ -58,7 +58,7 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
             ),
             SliverToBoxAdapter(
               child: SizedBox(
-                height: 130,
+                height: 136, // Increased by 6 pixels to prevent overflow when selected
                 child: ListView.builder(
                   scrollDirection: Axis.horizontal,
                   padding: const EdgeInsets.symmetric(horizontal: 16.0),
@@ -82,7 +82,6 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
                 ),
               ),
             SliverToBoxAdapter(child: const SizedBox(height: 8)),
-            // The main content is now a SliverFillRemaining with hasScrollBody: true for proper vertical scrolling
             SliverFillRemaining(
               hasScrollBody: true,
               child: _isLoading
@@ -173,7 +172,6 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
                 ],
               ),
               const SizedBox(height: 12),
-              // Wrap Row in SingleChildScrollView to prevent overflow on small screens
               SingleChildScrollView(
                 scrollDirection: Axis.horizontal,
                 child: Row(
@@ -208,25 +206,11 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
                   ],
                 ),
               ),
-              const Spacer(),
+              // Remove the "Active" label entirely to prevent overflow
               if (isSelected)
                 Row(
                   children: [
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                      decoration: BoxDecoration(
-                        color: colorScheme.primary,
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: const Text(
-                        'Active',
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontSize: 12,
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-                    ),
+                    // The "Active" Container is removed
                     const Spacer(),
                     if (group.creatorId != 'defaultUser')
                       GestureDetector(
