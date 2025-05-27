@@ -433,14 +433,38 @@ class _HobbyScreenState extends State<HobbyScreen> {
           ),
           const SizedBox(height: 24),
           FilledButton.tonal(
-            onPressed: () {
+            onPressed: () async {
+              final popularInterests = ['Creative', 'Mental', 'Relaxation'];
               setState(() {
-                _selectedInterests = ['Creative', 'Mental', 'Relaxation'];
+                _selectedInterests = popularInterests;
               });
-              Provider.of<UserPreferencesService>(
+              
+              // Update the service and wait for it to complete
+              await Provider.of<UserPreferencesService>(
                 context,
                 listen: false,
-              ).updateSelectedInterests(_selectedInterests);
+              ).updateSelectedInterests(popularInterests);
+              
+              // Show feedback to user
+              if (mounted) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    content: Text('Popular interests selected! Check your personalized activities below.'),
+                    behavior: SnackBarBehavior.floating,
+                    action: SnackBarAction(
+                      label: 'View',
+                      onPressed: () {
+                        // Scroll to the suggestions section
+                        _scrollController.animateTo(
+                          400, // Approximate position of suggestions
+                          duration: Duration(milliseconds: 500),
+                          curve: Curves.easeInOut,
+                        );
+                      },
+                    ),
+                  ),
+                );
+              }
             },
             child: const Text('Try Some Popular Options'),
           ),
@@ -710,23 +734,6 @@ class _HobbyScreenState extends State<HobbyScreen> {
                         FilledButton(
                           onPressed: () {
                             if (titleController.text.isNotEmpty) {
-                              final newHobby = HobbySuggestion(
-                                id:
-                                    DateTime.now().millisecondsSinceEpoch
-                                        .toString(),
-                                title: titleController.text,
-                                description:
-                                    descriptionController.text.isNotEmpty
-                                        ? descriptionController.text
-                                        : 'Custom hobby activity',
-                                iconName: selectedIcon,
-                                tags:
-                                    _selectedInterests.isEmpty
-                                        ? ['Custom']
-                                        : [..._selectedInterests],
-                                timeRequired: timeRequired,
-                              );
-
                               // In a real app, you would save this to user preferences
                               ScaffoldMessenger.of(context).showSnackBar(
                                 SnackBar(

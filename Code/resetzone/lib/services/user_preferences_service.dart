@@ -349,8 +349,27 @@ class UserPreferencesService extends ChangeNotifier {
       return defaultHobbySuggestions;
     }
     
+    // Map interests to hobby tags
+    final Map<String, List<String>> interestToTagsMap = {
+      'Creative': ['creativity', 'art', 'music', 'writing'],
+      'Mental': ['mindfulness', 'meditation', 'learning', 'reading'],
+      'Relaxation': ['relax', 'mindfulness', 'meditation', 'health'],
+      'Physical': ['fitness', 'exercise', 'yoga', 'outdoor'],
+      'Social': ['social', 'music', 'outdoor'],
+      'Practical': ['productivity', 'organization', 'learning'],
+    };
+    
+    // Get all relevant tags for selected interests
+    final Set<String> relevantTags = <String>{};
+    for (final interest in _selectedInterests) {
+      final tags = interestToTagsMap[interest];
+      if (tags != null) {
+        relevantTags.addAll(tags);
+      }
+    }
+    
     return defaultHobbySuggestions.where((hobby) {
-      return hobby.tags.any((tag) => _selectedInterests.contains(tag));
+      return hobby.tags.any((tag) => relevantTags.contains(tag));
     }).toList();
   }
 
