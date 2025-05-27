@@ -13,35 +13,43 @@ class HobbyScreen extends StatefulWidget {
 
 class _HobbyScreenState extends State<HobbyScreen> {
   final List<String> _interests = [
-    'Creative', 'Physical', 'Social', 'Mental', 'Relaxation', 'Practical'
+    'Creative',
+    'Physical',
+    'Social',
+    'Mental',
+    'Relaxation',
+    'Practical',
   ];
   List<String> _selectedInterests = [];
   final _scrollController = ScrollController();
-  
+
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       // Load user's selected interests
-      final userPrefs = Provider.of<UserPreferencesService>(context, listen: false);
+      final userPrefs = Provider.of<UserPreferencesService>(
+        context,
+        listen: false,
+      );
       setState(() {
         _selectedInterests = userPrefs.selectedInterests;
       });
     });
   }
-  
+
   @override
   void dispose() {
     _scrollController.dispose();
     super.dispose();
   }
-  
+
   @override
   Widget build(BuildContext context) {
     final userPrefs = Provider.of<UserPreferencesService>(context);
     final suggestions = userPrefs.getPersonalizedHobbySuggestions();
     final colorScheme = Theme.of(context).colorScheme;
-    
+
     return Scaffold(
       body: SafeArea(
         child: CustomScrollView(
@@ -60,7 +68,7 @@ class _HobbyScreenState extends State<HobbyScreen> {
                 ),
               ),
             ),
-            
+
             // Hero section
             SliverToBoxAdapter(
               child: Padding(
@@ -68,7 +76,45 @@ class _HobbyScreenState extends State<HobbyScreen> {
                 child: _buildHeroSection(colorScheme),
               ),
             ),
-            
+
+            // How it works section
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(16.0, 8.0, 16.0, 8.0),
+                child: Card(
+                  elevation: 0,
+                  color: colorScheme.surfaceVariant.withOpacity(0.5),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.all(16.0),
+                    child: Row(
+                      children: [
+                        Icon(
+                          Icons.info_outline,
+                          color: colorScheme.primary,
+                          size: 20,
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Text(
+                            'These suggestions appear when you take breaks or when the app timeout feature activates',
+                            style: Theme.of(
+                              context,
+                            ).textTheme.bodyMedium?.copyWith(
+                              color: colorScheme.onSurfaceVariant,
+                              fontSize: 13,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+
             // Interests section
             SliverToBoxAdapter(
               child: Padding(
@@ -78,10 +124,7 @@ class _HobbyScreenState extends State<HobbyScreen> {
                   children: [
                     Row(
                       children: [
-                        Icon(
-                          Icons.interests,
-                          color: colorScheme.primary,
-                        ),
+                        Icon(Icons.interests, color: colorScheme.primary),
                         const SizedBox(width: 8),
                         Text(
                           'Your Interests',
@@ -91,7 +134,7 @@ class _HobbyScreenState extends State<HobbyScreen> {
                     ),
                     const SizedBox(height: 12),
                     Text(
-                      'Select what interests you to get personalized hobby suggestions',
+                      'Select your interests to personalize break suggestions that appear during app timeouts',
                       style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                         color: colorScheme.onSurfaceVariant,
                       ),
@@ -100,105 +143,135 @@ class _HobbyScreenState extends State<HobbyScreen> {
                     Wrap(
                       spacing: 8,
                       runSpacing: 8,
-                      children: _interests.map((interest) {
-                        final isSelected = _selectedInterests.contains(interest);
-                        return FilterChip(
-                          label: Text(interest),
-                          selected: isSelected,
-                          showCheckmark: false,
-                          onSelected: (selected) {
-                            setState(() {
-                              if (selected) {
-                                _selectedInterests.add(interest);
-                              } else {
-                                _selectedInterests.remove(interest);
-                              }
-                            });
-                            userPrefs.updateSelectedInterests(_selectedInterests);
-                          },
-                          selectedColor: colorScheme.primaryContainer,
-                          labelStyle: TextStyle(
-                            color: isSelected ? colorScheme.onPrimaryContainer : colorScheme.onSurfaceVariant,
-                            fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
-                          ),
-                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                        );
-                      }).toList(),
+                      children:
+                          _interests.map((interest) {
+                            final isSelected = _selectedInterests.contains(
+                              interest,
+                            );
+                            return FilterChip(
+                              label: Text(interest),
+                              selected: isSelected,
+                              showCheckmark: false,
+                              onSelected: (selected) {
+                                setState(() {
+                                  if (selected) {
+                                    _selectedInterests.add(interest);
+                                  } else {
+                                    _selectedInterests.remove(interest);
+                                  }
+                                });
+                                userPrefs.updateSelectedInterests(
+                                  _selectedInterests,
+                                );
+                              },
+                              selectedColor: colorScheme.primaryContainer,
+                              labelStyle: TextStyle(
+                                color:
+                                    isSelected
+                                        ? colorScheme.onPrimaryContainer
+                                        : colorScheme.onSurfaceVariant,
+                                fontWeight:
+                                    isSelected
+                                        ? FontWeight.w600
+                                        : FontWeight.normal,
+                              ),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 12,
+                                vertical: 8,
+                              ),
+                            );
+                          }).toList(),
                     ),
                   ],
                 ),
               ),
             ),
-            
+
             // Divider
             SliverToBoxAdapter(
               child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                child: Divider(
-                  color: colorScheme.outlineVariant,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 8,
                 ),
+                child: Divider(color: colorScheme.outlineVariant),
               ),
             ),
-            
+
             // Suggestions section header
             SliverToBoxAdapter(
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(16.0, 8.0, 16.0, 12.0),
-                child: Row(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Icon(
-                      Icons.lightbulb_outline,
-                      color: colorScheme.primary,
+                    Row(
+                      children: [
+                        Icon(
+                          Icons.lightbulb_outline,
+                          color: colorScheme.primary,
+                        ),
+                        const SizedBox(width: 8),
+                        Text(
+                          'Break Activity Library',
+                          style: Theme.of(context).textTheme.titleLarge,
+                        ),
+                        const Spacer(),
+                        _selectedInterests.isEmpty
+                            ? Chip(
+                              label: Text('All Activities'),
+                              backgroundColor: colorScheme.primaryContainer,
+                              labelStyle: TextStyle(
+                                color: colorScheme.onPrimaryContainer,
+                              ),
+                            )
+                            : Chip(
+                              label: Text(
+                                '${_selectedInterests.length} Selected',
+                              ),
+                              backgroundColor: colorScheme.primaryContainer,
+                              labelStyle: TextStyle(
+                                color: colorScheme.onPrimaryContainer,
+                              ),
+                            ),
+                      ],
                     ),
-                    const SizedBox(width: 8),
+                    const SizedBox(height: 8),
                     Text(
-                      'Suggested Hobbies',
-                      style: Theme.of(context).textTheme.titleLarge,
+                      'Activities from this library will be suggested during your break times',
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        color: colorScheme.onSurfaceVariant,
+                        fontStyle: FontStyle.italic,
+                      ),
                     ),
-                    const Spacer(),
-                    _selectedInterests.isEmpty
-                        ? Chip(
-                            label: Text('All Hobbies'),
-                            backgroundColor: colorScheme.primaryContainer,
-                            labelStyle: TextStyle(color: colorScheme.onPrimaryContainer),
-                          )
-                        : Chip(
-                            label: Text('${_selectedInterests.length} Selected'),
-                            backgroundColor: colorScheme.primaryContainer,
-                            labelStyle: TextStyle(color: colorScheme.onPrimaryContainer),
-                          ),
                   ],
                 ),
               ),
             ),
-            
+
             // Suggested hobbies list
-            suggestions.isEmpty 
-                ? SliverToBoxAdapter(
-                    child: _buildEmptyState(colorScheme),
-                  )
+            suggestions.isEmpty
+                ? SliverToBoxAdapter(child: _buildEmptyState(colorScheme))
                 : SliverList(
-                    delegate: SliverChildBuilderDelegate(
-                      (context, index) {
-                        final hobby = suggestions[index];
-                        return Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 4.0),
-                          child: HobbySuggestionCard(
-                            suggestion: hobby,
-                            onTap: () {
-                              _showHobbyDetailsDialog(context, hobby);
-                            },
-                          ),
-                        );
-                      },
-                      childCount: suggestions.length,
-                    ),
-                  ),
-            
+                  delegate: SliverChildBuilderDelegate((context, index) {
+                    final hobby = suggestions[index];
+                    return Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 16.0,
+                        vertical: 4.0,
+                      ),
+                      child: HobbySuggestionCard(
+                        suggestion: hobby,
+                        onTap: () {
+                          _showHobbyDetailsDialog(context, hobby);
+                        },
+                      ),
+                    );
+                  }, childCount: suggestions.length),
+                ),
+
             // Bottom padding
-            const SliverToBoxAdapter(
-              child: SizedBox(height: 24),
-            ),
+            const SliverToBoxAdapter(child: SizedBox(height: 24)),
           ],
         ),
       ),
@@ -206,19 +279,17 @@ class _HobbyScreenState extends State<HobbyScreen> {
         onPressed: () {
           _showCustomHobbyDialog(context);
         },
-        tooltip: 'Add custom hobby',
+        tooltip: 'Add custom break activity',
         child: const Icon(Icons.add),
       ),
     );
   }
-  
+
   Widget _buildHeroSection(ColorScheme colorScheme) {
     return Card(
       elevation: 0,
       color: colorScheme.secondaryContainer,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(24),
-      ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
       child: Padding(
         padding: const EdgeInsets.all(20.0),
         child: Column(
@@ -232,7 +303,7 @@ class _HobbyScreenState extends State<HobbyScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Balance Your Digital Life',
+                        'Smart Break Suggestions',
                         style: Theme.of(context).textTheme.titleLarge?.copyWith(
                           fontWeight: FontWeight.bold,
                           color: colorScheme.onSecondaryContainer,
@@ -240,9 +311,11 @@ class _HobbyScreenState extends State<HobbyScreen> {
                       ),
                       const SizedBox(height: 8),
                       Text(
-                        'Discover enjoyable alternatives to screen time that match your interests',
+                        'When you pause or take a break from the app, we\'ll suggest meaningful activities based on your interests',
                         style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                          color: colorScheme.onSecondaryContainer.withOpacity(0.8),
+                          color: colorScheme.onSecondaryContainer.withOpacity(
+                            0.8,
+                          ),
                         ),
                       ),
                     ],
@@ -255,7 +328,7 @@ class _HobbyScreenState extends State<HobbyScreen> {
                     shape: BoxShape.circle,
                   ),
                   child: Icon(
-                    Icons.balance,
+                    Icons.lightbulb_outline,
                     size: 40,
                     color: colorScheme.onSecondaryContainer.withOpacity(0.8),
                   ),
@@ -267,20 +340,20 @@ class _HobbyScreenState extends State<HobbyScreen> {
               children: [
                 _buildInfoChip(
                   colorScheme,
-                  Icons.watch_later_outlined,
-                  'Less screen time',
+                  Icons.pause_circle_outline,
+                  'During breaks',
                 ),
                 const SizedBox(width: 8),
                 _buildInfoChip(
                   colorScheme,
-                  Icons.mood,
-                  'Better wellbeing',
+                  Icons.psychology_outlined,
+                  'Personalized',
                 ),
                 const SizedBox(width: 8),
                 _buildInfoChip(
                   colorScheme,
-                  Icons.self_improvement,
-                  'New skills',
+                  Icons.refresh_outlined,
+                  'Mindful reset',
                 ),
               ],
             ),
@@ -289,7 +362,7 @@ class _HobbyScreenState extends State<HobbyScreen> {
       ),
     );
   }
-  
+
   Widget _buildInfoChip(ColorScheme colorScheme, IconData icon, String label) {
     return Expanded(
       child: Container(
@@ -323,7 +396,7 @@ class _HobbyScreenState extends State<HobbyScreen> {
       ),
     );
   }
-  
+
   Widget _buildEmptyState(ColorScheme colorScheme) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 40, horizontal: 16),
@@ -345,14 +418,14 @@ class _HobbyScreenState extends State<HobbyScreen> {
           const SizedBox(height: 24),
           Text(
             'Select your interests',
-            style: Theme.of(context).textTheme.titleLarge?.copyWith(
-              color: colorScheme.onSurface,
-            ),
+            style: Theme.of(
+              context,
+            ).textTheme.titleLarge?.copyWith(color: colorScheme.onSurface),
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: 12),
           Text(
-            'Choose some interests above to get personalized hobby suggestions tailored to you',
+            'Choose your interests above to see personalized break activities that will be suggested during app timeouts',
             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
               color: colorScheme.onSurfaceVariant,
             ),
@@ -364,8 +437,10 @@ class _HobbyScreenState extends State<HobbyScreen> {
               setState(() {
                 _selectedInterests = ['Creative', 'Mental', 'Relaxation'];
               });
-              Provider.of<UserPreferencesService>(context, listen: false)
-                  .updateSelectedInterests(_selectedInterests);
+              Provider.of<UserPreferencesService>(
+                context,
+                listen: false,
+              ).updateSelectedInterests(_selectedInterests);
             },
             child: const Text('Try Some Popular Options'),
           ),
@@ -373,10 +448,10 @@ class _HobbyScreenState extends State<HobbyScreen> {
       ),
     );
   }
-  
+
   void _showHobbyDetailsDialog(BuildContext context, HobbySuggestion hobby) {
     final colorScheme = Theme.of(context).colorScheme;
-    
+
     showDialog(
       context: context,
       builder: (BuildContext context) {
@@ -410,15 +485,13 @@ class _HobbyScreenState extends State<HobbyScreen> {
                         children: [
                           Text(
                             hobby.title,
-                            style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                              fontWeight: FontWeight.bold,
-                            ),
+                            style: Theme.of(context).textTheme.headlineSmall
+                                ?.copyWith(fontWeight: FontWeight.bold),
                           ),
                           Text(
                             '${hobby.timeRequired} min activity',
-                            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                              color: colorScheme.onSurfaceVariant,
-                            ),
+                            style: Theme.of(context).textTheme.bodyMedium
+                                ?.copyWith(color: colorScheme.onSurfaceVariant),
                           ),
                         ],
                       ),
@@ -431,21 +504,17 @@ class _HobbyScreenState extends State<HobbyScreen> {
                   style: Theme.of(context).textTheme.bodyLarge,
                 ),
                 const SizedBox(height: 20),
-                _buildDetailSection(
-                  'Benefits',
-                  ['Reduces stress and anxiety', 'Improves focus and mindfulness', 'Boosts creativity'],
-                  colorScheme,
-                ),
+                _buildDetailSection('Benefits', [
+                  'Reduces stress and anxiety',
+                  'Improves focus and mindfulness',
+                  'Boosts creativity',
+                ], colorScheme),
                 const SizedBox(height: 16),
-                _buildDetailSection(
-                  'Getting Started',
-                  [
-                    'Find a quiet, comfortable space',
-                    'Start with just 5 minutes daily',
-                    'Use guided sessions if you\'re a beginner',
-                  ],
-                  colorScheme,
-                ),
+                _buildDetailSection('Getting Started', [
+                  'Find a quiet, comfortable space',
+                  'Start with just 5 minutes daily',
+                  'Use guided sessions if you\'re a beginner',
+                ], colorScheme),
                 const SizedBox(height: 24),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.end,
@@ -460,7 +529,9 @@ class _HobbyScreenState extends State<HobbyScreen> {
                         Navigator.of(context).pop();
                         ScaffoldMessenger.of(context).showSnackBar(
                           SnackBar(
-                            content: Text('Added "${hobby.title}" to your tracked hobbies'),
+                            content: Text(
+                              'Added "${hobby.title}" to your break activity favorites',
+                            ),
                             behavior: SnackBarBehavior.floating,
                             action: SnackBarAction(
                               label: 'View',
@@ -469,7 +540,7 @@ class _HobbyScreenState extends State<HobbyScreen> {
                           ),
                         );
                       },
-                      child: Text('Try This Hobby'),
+                      child: Text('Try This Activity'),
                     ),
                   ],
                 ),
@@ -480,8 +551,12 @@ class _HobbyScreenState extends State<HobbyScreen> {
       },
     );
   }
-  
-  Widget _buildDetailSection(String title, List<String> items, ColorScheme colorScheme) {
+
+  Widget _buildDetailSection(
+    String title,
+    List<String> items,
+    ColorScheme colorScheme,
+  ) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -494,34 +569,34 @@ class _HobbyScreenState extends State<HobbyScreen> {
           ),
         ),
         const SizedBox(height: 8),
-        ...items.map((item) => Padding(
-          padding: const EdgeInsets.only(bottom: 4.0),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text('• ', style: TextStyle(color: colorScheme.primary)),
-              Expanded(
-                child: Text(
-                  item,
-                  style: TextStyle(
-                    color: colorScheme.onSurface,
+        ...items.map(
+          (item) => Padding(
+            padding: const EdgeInsets.only(bottom: 4.0),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('• ', style: TextStyle(color: colorScheme.primary)),
+                Expanded(
+                  child: Text(
+                    item,
+                    style: TextStyle(color: colorScheme.onSurface),
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
-        )),
+        ),
       ],
     );
   }
-  
+
   void _showCustomHobbyDialog(BuildContext context) {
     final titleController = TextEditingController();
     final descriptionController = TextEditingController();
     int timeRequired = 15;
     String selectedIcon = 'self_improvement';
     final colorScheme = Theme.of(context).colorScheme;
-    
+
     final iconOptions = {
       'edit': Icons.edit,
       'self_improvement': Icons.self_improvement,
@@ -532,7 +607,7 @@ class _HobbyScreenState extends State<HobbyScreen> {
       'music_note': Icons.music_note,
       'translate': Icons.translate,
     };
-    
+
     showDialog(
       context: context,
       builder: (BuildContext context) {
@@ -549,16 +624,15 @@ class _HobbyScreenState extends State<HobbyScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Add Custom Hobby',
-                      style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                        fontWeight: FontWeight.bold,
-                      ),
+                      'Add Custom Break Activity',
+                      style: Theme.of(context).textTheme.headlineSmall
+                          ?.copyWith(fontWeight: FontWeight.bold),
                     ),
                     const SizedBox(height: 20),
                     TextField(
                       controller: titleController,
                       decoration: InputDecoration(
-                        labelText: 'Hobby Name',
+                        labelText: 'Activity Name',
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(12),
                         ),
@@ -595,27 +669,34 @@ class _HobbyScreenState extends State<HobbyScreen> {
                     Wrap(
                       spacing: 12,
                       runSpacing: 12,
-                      children: iconOptions.entries.map((entry) {
-                        final isSelected = selectedIcon == entry.key;
-                        return GestureDetector(
-                          onTap: () {
-                            setState(() {
-                              selectedIcon = entry.key;
-                            });
-                          },
-                          child: Container(
-                            padding: const EdgeInsets.all(12),
-                            decoration: BoxDecoration(
-                              color: isSelected ? colorScheme.primary : colorScheme.surfaceContainerHighest,
-                              shape: BoxShape.circle,
-                            ),
-                            child: Icon(
-                              entry.value,
-                              color: isSelected ? colorScheme.onPrimary : colorScheme.onSurfaceVariant,
-                            ),
-                          ),
-                        );
-                      }).toList(),
+                      children:
+                          iconOptions.entries.map((entry) {
+                            final isSelected = selectedIcon == entry.key;
+                            return GestureDetector(
+                              onTap: () {
+                                setState(() {
+                                  selectedIcon = entry.key;
+                                });
+                              },
+                              child: Container(
+                                padding: const EdgeInsets.all(12),
+                                decoration: BoxDecoration(
+                                  color:
+                                      isSelected
+                                          ? colorScheme.primary
+                                          : colorScheme.surfaceContainerHighest,
+                                  shape: BoxShape.circle,
+                                ),
+                                child: Icon(
+                                  entry.value,
+                                  color:
+                                      isSelected
+                                          ? colorScheme.onPrimary
+                                          : colorScheme.onSurfaceVariant,
+                                ),
+                              ),
+                            );
+                          }).toList(),
                     ),
                     const SizedBox(height: 24),
                     Row(
@@ -630,29 +711,35 @@ class _HobbyScreenState extends State<HobbyScreen> {
                           onPressed: () {
                             if (titleController.text.isNotEmpty) {
                               final newHobby = HobbySuggestion(
-                                id: DateTime.now().millisecondsSinceEpoch.toString(),
+                                id:
+                                    DateTime.now().millisecondsSinceEpoch
+                                        .toString(),
                                 title: titleController.text,
-                                description: descriptionController.text.isNotEmpty
-                                    ? descriptionController.text
-                                    : 'Custom hobby activity',
+                                description:
+                                    descriptionController.text.isNotEmpty
+                                        ? descriptionController.text
+                                        : 'Custom hobby activity',
                                 iconName: selectedIcon,
-                                tags: _selectedInterests.isEmpty
-                                    ? ['Custom']
-                                    : [..._selectedInterests],
+                                tags:
+                                    _selectedInterests.isEmpty
+                                        ? ['Custom']
+                                        : [..._selectedInterests],
                                 timeRequired: timeRequired,
                               );
-                              
+
                               // In a real app, you would save this to user preferences
                               ScaffoldMessenger.of(context).showSnackBar(
                                 SnackBar(
-                                  content: Text('Added "${titleController.text}" to your hobbies'),
+                                  content: Text(
+                                    'Added "${titleController.text}" to your break activities',
+                                  ),
                                   behavior: SnackBarBehavior.floating,
                                 ),
                               );
                               Navigator.of(context).pop();
                             }
                           },
-                          child: Text('Add Hobby'),
+                          child: Text('Add Activity'),
                         ),
                       ],
                     ),
@@ -665,7 +752,7 @@ class _HobbyScreenState extends State<HobbyScreen> {
       },
     );
   }
-  
+
   IconData _getHobbyIcon(String iconName) {
     switch (iconName) {
       case 'edit':
@@ -688,4 +775,4 @@ class _HobbyScreenState extends State<HobbyScreen> {
         return Icons.spa;
     }
   }
-} 
+}

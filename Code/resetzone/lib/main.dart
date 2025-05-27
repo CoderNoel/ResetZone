@@ -22,17 +22,17 @@ void main() async {
       statusBarIconBrightness: Brightness.dark,
     ),
   );
-  
+
   // Initialize UserPreferencesService before starting the app
   final userPrefs = UserPreferencesService();
   await userPrefs.initialize();
-  
+
   runApp(MyApp(userPrefs: userPrefs));
 }
 
 class MyApp extends StatelessWidget {
   final UserPreferencesService userPrefs;
-  
+
   const MyApp({super.key, required this.userPrefs});
 
   @override
@@ -65,15 +65,15 @@ class AppNavigation extends StatefulWidget {
 
 class _AppNavigationState extends State<AppNavigation> {
   int _currentIndex = 0;
-  
+
   final List<Widget> _screens = [
     const HomeScreen(),
     const StatsScreen(),
-    const HobbyScreen(),
     const LeaderboardScreen(),
+    const HobbyScreen(),
     const SettingsScreen(),
   ];
-  
+
   final List<NavigationDestination> _destinations = [
     const NavigationDestination(
       icon: Icon(Icons.home_outlined),
@@ -86,14 +86,14 @@ class _AppNavigationState extends State<AppNavigation> {
       label: 'Stats',
     ),
     const NavigationDestination(
-      icon: Icon(Icons.emoji_events_outlined),
-      selectedIcon: Icon(Icons.emoji_events),
-      label: 'Hobbies',
-    ),
-    const NavigationDestination(
       icon: Icon(Icons.groups_outlined),
       selectedIcon: Icon(Icons.groups),
       label: 'Social',
+    ),
+    const NavigationDestination(
+      icon: Icon(Icons.emoji_events_outlined),
+      selectedIcon: Icon(Icons.emoji_events),
+      label: 'Hobbies',
     ),
     const NavigationDestination(
       icon: Icon(Icons.settings_outlined),
@@ -107,8 +107,14 @@ class _AppNavigationState extends State<AppNavigation> {
     super.initState();
     // Load timeout settings
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      final userPrefs = Provider.of<UserPreferencesService>(context, listen: false);
-      final timeoutService = Provider.of<OverlayTimeoutService>(context, listen: false);
+      final userPrefs = Provider.of<UserPreferencesService>(
+        context,
+        listen: false,
+      );
+      final timeoutService = Provider.of<OverlayTimeoutService>(
+        context,
+        listen: false,
+      );
       timeoutService.loadTimeoutSettings(userPrefs);
     });
   }
@@ -117,19 +123,16 @@ class _AppNavigationState extends State<AppNavigation> {
   Widget build(BuildContext context) {
     // Monitor timeout status
     final timeoutService = Provider.of<OverlayTimeoutService>(context);
-    
+
     if (timeoutService.isTimedOut && !timeoutService.isOverlayVisible) {
       // If timeout and overlay not shown yet, show overlay
       WidgetsBinding.instance.addPostFrameCallback((_) {
         timeoutService.showOverlay(context);
       });
     }
-    
+
     return Scaffold(
-      body: IndexedStack(
-        index: _currentIndex,
-        children: _screens,
-      ),
+      body: IndexedStack(index: _currentIndex, children: _screens),
       bottomNavigationBar: NavigationBar(
         onDestinationSelected: (int index) {
           setState(() {
