@@ -82,8 +82,9 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
                 ),
               ),
             SliverToBoxAdapter(child: const SizedBox(height: 8)),
-            // FIX: Use SliverToBoxAdapter instead of SliverFillRemaining
-            SliverToBoxAdapter(
+            // The main content is now a SliverFillRemaining with hasScrollBody: true for proper vertical scrolling
+            SliverFillRemaining(
+              hasScrollBody: true,
               child: _isLoading
                   ? _buildLoadingState()
                   : _selectedGroupId.isNotEmpty
@@ -160,48 +161,52 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
                   Expanded(
                     child: Text(
                       group.name,
+                      overflow: TextOverflow.ellipsis,
                       style: TextStyle(
                         fontWeight: FontWeight.w600,
                         fontSize: 16,
                         color: isSelected ? colorScheme.onPrimaryContainer : colorScheme.onSurface,
                       ),
                       maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
                     ),
                   ),
                 ],
               ),
               const SizedBox(height: 12),
-              Row(
-                children: [
-                  Icon(
-                    Icons.people_outline,
-                    size: 14,
-                    color: isSelected ? colorScheme.onPrimaryContainer : colorScheme.onSurfaceVariant,
-                  ),
-                  const SizedBox(width: 4),
-                  Text(
-                    '${group.memberIds.length} members',
-                    style: TextStyle(
-                      fontSize: 12,
+              // Wrap Row in SingleChildScrollView to prevent overflow on small screens
+              SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: Row(
+                  children: [
+                    Icon(
+                      Icons.people_outline,
+                      size: 14,
                       color: isSelected ? colorScheme.onPrimaryContainer : colorScheme.onSurfaceVariant,
                     ),
-                  ),
-                  const SizedBox(width: 10),
-                  Icon(
-                    group.isPublic ? Icons.public : Icons.lock_outlined,
-                    size: 14,
-                    color: isSelected ? colorScheme.onPrimaryContainer : colorScheme.onSurfaceVariant,
-                  ),
-                  const SizedBox(width: 4),
-                  Text(
-                    group.isPublic ? 'Public' : 'Private',
-                    style: TextStyle(
-                      fontSize: 12,
+                    const SizedBox(width: 4),
+                    Text(
+                      '${group.memberIds.length} members',
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: isSelected ? colorScheme.onPrimaryContainer : colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Icon(
+                      group.isPublic ? Icons.public : Icons.lock_outlined,
+                      size: 14,
                       color: isSelected ? colorScheme.onPrimaryContainer : colorScheme.onSurfaceVariant,
                     ),
-                  ),
-                ],
+                    const SizedBox(width: 4),
+                    Text(
+                      group.isPublic ? 'Public' : 'Private',
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: isSelected ? colorScheme.onPrimaryContainer : colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
+                ),
               ),
               const Spacer(),
               if (isSelected)
@@ -420,6 +425,7 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
       worstPerformer = sortedEntries.last;
     }
 
+    // Use ListView.builder directly for scrolling, with shrinkWrap and no physics
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -434,50 +440,38 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
                 ),
           ),
         ),
-        ListView.builder(
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          padding: const EdgeInsets.only(bottom: 88),
-          itemCount: sortedEntries.length,
-          itemBuilder: (context, index) {
-            final entry = sortedEntries[index];
-            final isCurrentUser = entry.userId == 'defaultUser';
-            final updatedEntry = LeaderboardEntry(
-              userId: entry.userId,
-              userName: entry.userName,
-              userAvatarUrl: entry.userAvatarUrl,
-              totalUsageMinutes: entry.totalUsageMinutes,
-              rank: index + 1,
-              dailyGoalMinutes: entry.dailyGoalMinutes,
-              consecutiveDaysOnTrack: entry.consecutiveDaysOnTrack,
-            );
-            return LeaderboardEntryCard(
-              entry: updatedEntry,
-              isCurrentUser: isCurrentUser,
-              onTap: () => _showUserDetailsBottomSheet(context, updatedEntry),
-            );
-          },
+        // Expanded ensures the ListView fills available space and prevents bottom overflow
+        Expanded(
+          child: ListView.builder(
+            itemCount: sortedEntries.length,
+            padding: const EdgeInsets.only(bottom: 88),
+            itemBuilder: (context, index) {
+              final entry = sortedEntries[index];
+              final isCurrentUser = entry.userId == 'defaultUser';
+              final updatedEntry = LeaderboardEntry(
+                userId: entry.userId,
+                userName: entry.userName,
+                userAvatarUrl: entry.userAvatarUrl,
+                totalUsageMinutes: entry.totalUsageMinutes,
+                rank: index + 1,
+                dailyGoalMinutes: entry.dailyGoalMinutes,
+                consecutiveDaysOnTrack: entry.consecutiveDaysOnTrack,
+              );
+              return LeaderboardEntryCard(
+                entry: updatedEntry,
+                isCurrentUser: isCurrentUser,
+                onTap: () => _showUserDetailsBottomSheet(context, updatedEntry),
+              );
+            },
+          ),
         ),
       ],
     );
   }
 
   Widget _buildLoadingState() {
-    return Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          const CircularProgressIndicator(),
-          const SizedBox(height: 24),
-          Text(
-            'Loading leaderboard...',
-            style: TextStyle(
-              color: Theme.of(context).colorScheme.onSurfaceVariant,
-              fontSize: 16,
-            ),
-          ),
-        ],
-      ),
+    return const Center(
+      child: CircularProgressIndicator(),
     );
   }
 
@@ -489,88 +483,90 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
-      builder: (context) => Padding(
-        padding: const EdgeInsets.all(24.0),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                CircleAvatar(
-                  radius: 30,
-                  backgroundColor: colorScheme.surfaceVariant,
-                  child: Icon(
-                    Icons.person,
-                    color: colorScheme.primary,
-                    size: 30,
-                  ),
-                ),
-                const SizedBox(width: 16),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        entry.userName,
-                        style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                              fontWeight: FontWeight.bold,
-                            ),
-                      ),
-                      Text(
-                        'Rank #${entry.rank}',
-                        style: TextStyle(
-                          color: _getRankColor(entry.rank, colorScheme),
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                IconButton(
-                  onPressed: () => Navigator.pop(context),
-                  icon: const Icon(Icons.close),
-                ),
-              ],
-            ),
-            const SizedBox(height: 24),
-            _buildStatisticTile(
-              'Daily Screen Time',
-              '${entry.totalUsageMinutes} min',
-              Icons.smartphone,
-              colorScheme.tertiary,
-            ),
-            _buildStatisticTile(
-              'Daily Goal',
-              '${entry.dailyGoalMinutes} min',
-              Icons.flag,
-              colorScheme.primary,
-            ),
-            _buildStatisticTile(
-              'Streak',
-              '${entry.consecutiveDaysOnTrack} days',
-              Icons.local_fire_department,
-              colorScheme.error,
-            ),
-            const SizedBox(height: 16),
-            if (entry.userId != 'defaultUser')
-              OutlinedButton.icon(
-                onPressed: () {
-                  Navigator.pop(context);
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      content: Text('Challenge sent to ${entry.userName}!'),
-                      behavior: SnackBarBehavior.floating,
+      builder: (context) => SingleChildScrollView(
+        child: Padding(
+          padding: const EdgeInsets.all(24.0),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  CircleAvatar(
+                    radius: 30,
+                    backgroundColor: colorScheme.surfaceVariant,
+                    child: Icon(
+                      Icons.person,
+                      color: colorScheme.primary,
+                      size: 30,
                     ),
-                  );
-                },
-                icon: const Icon(Icons.flag_outlined),
-                label: const Text('Challenge'),
-                style: OutlinedButton.styleFrom(
-                  minimumSize: const Size(double.infinity, 45),
-                ),
+                  ),
+                  const SizedBox(width: 16),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          entry.userName,
+                          style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                                fontWeight: FontWeight.bold,
+                              ),
+                        ),
+                        Text(
+                          'Rank #${entry.rank}',
+                          style: TextStyle(
+                            color: _getRankColor(entry.rank, colorScheme),
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  IconButton(
+                    onPressed: () => Navigator.pop(context),
+                    icon: const Icon(Icons.close),
+                  ),
+                ],
               ),
-          ],
+              const SizedBox(height: 24),
+              _buildStatisticTile(
+                'Daily Screen Time',
+                '${entry.totalUsageMinutes} min',
+                Icons.smartphone,
+                colorScheme.tertiary,
+              ),
+              _buildStatisticTile(
+                'Daily Goal',
+                '${entry.dailyGoalMinutes} min',
+                Icons.flag,
+                colorScheme.primary,
+              ),
+              _buildStatisticTile(
+                'Streak',
+                '${entry.consecutiveDaysOnTrack} days',
+                Icons.local_fire_department,
+                colorScheme.error,
+              ),
+              const SizedBox(height: 16),
+              if (entry.userId != 'defaultUser')
+                OutlinedButton.icon(
+                  onPressed: () {
+                    Navigator.pop(context);
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text('Challenge sent to ${entry.userName}!'),
+                        behavior: SnackBarBehavior.floating,
+                      ),
+                    );
+                  },
+                  icon: const Icon(Icons.flag_outlined),
+                  label: const Text('Challenge'),
+                  style: OutlinedButton.styleFrom(
+                    minimumSize: const Size(double.infinity, 45),
+                  ),
+                ),
+            ],
+          ),
         ),
       ),
     );
@@ -639,113 +635,115 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(24),
               ),
-              child: Padding(
-                padding: const EdgeInsets.all(24.0),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Create New Group',
-                      style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                            fontWeight: FontWeight.bold,
-                          ),
-                    ),
-                    const SizedBox(height: 20),
-                    TextField(
-                      controller: nameController,
-                      decoration: InputDecoration(
-                        labelText: 'Group Name',
-                        hintText: 'e.g., Study Buddies',
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12),
-                        ),
+              child: SingleChildScrollView(
+                child: Padding(
+                  padding: const EdgeInsets.all(24.0),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Create New Group',
+                        style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                              fontWeight: FontWeight.bold,
+                            ),
                       ),
-                    ),
-                    const SizedBox(height: 16),
-                    TextField(
-                      controller: descriptionController,
-                      decoration: InputDecoration(
-                        labelText: 'Description',
-                        hintText: 'e.g., Friends from university',
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                      ),
-                      maxLines: 2,
-                    ),
-                    const SizedBox(height: 16),
-                    Row(
-                      children: [
-                        Checkbox(
-                          value: isPublic,
-                          onChanged: (value) {
-                            setState(() {
-                              isPublic = value ?? false;
-                            });
-                          },
-                        ),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                'Make this group public',
-                                style: const TextStyle(fontSize: 16),
-                              ),
-                              Text(
-                                'Anyone can find and join this group',
-                                style: TextStyle(
-                                  fontSize: 12,
-                                  color: Theme.of(context).colorScheme.onSurfaceVariant,
-                                ),
-                              ),
-                            ],
+                      const SizedBox(height: 20),
+                      TextField(
+                        controller: nameController,
+                        decoration: InputDecoration(
+                          labelText: 'Group Name',
+                          hintText: 'e.g., Study Buddies',
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12),
                           ),
                         ),
-                      ],
-                    ),
-                    const SizedBox(height: 24),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.end,
-                      children: [
-                        TextButton(
-                          onPressed: () => Navigator.of(context).pop(),
-                          child: const Text('Cancel'),
+                      ),
+                      const SizedBox(height: 16),
+                      TextField(
+                        controller: descriptionController,
+                        decoration: InputDecoration(
+                          labelText: 'Description',
+                          hintText: 'e.g., Friends from university',
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
                         ),
-                        const SizedBox(width: 16),
-                        FilledButton(
-                          onPressed: () {
-                            if (nameController.text.isNotEmpty) {
-                              final leaderboardService =
-                                  Provider.of<LeaderboardService>(context, listen: false);
-                              final newGroup = LeaderboardGroup(
-                                id: DateTime.now().millisecondsSinceEpoch.toString(),
-                                name: nameController.text,
-                                description: descriptionController.text,
-                                creatorId: 'defaultUser',
-                                isPublic: isPublic,
-                                memberIds: ['defaultUser'],
-                              );
-                              leaderboardService.addGroup(newGroup);
+                        maxLines: 2,
+                      ),
+                      const SizedBox(height: 16),
+                      Row(
+                        children: [
+                          Checkbox(
+                            value: isPublic,
+                            onChanged: (value) {
                               setState(() {
-                                _selectedGroupId = newGroup.id;
-                                _isLoading = true;
+                                isPublic = value ?? false;
                               });
-                              Navigator.of(context).pop();
-                              Future.delayed(const Duration(milliseconds: 500), () {
+                            },
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  'Make this group public',
+                                  style: const TextStyle(fontSize: 16),
+                                ),
+                                Text(
+                                  'Anyone can find and join this group',
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 24),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.end,
+                        children: [
+                          TextButton(
+                            onPressed: () => Navigator.of(context).pop(),
+                            child: const Text('Cancel'),
+                          ),
+                          const SizedBox(width: 16),
+                          FilledButton(
+                            onPressed: () {
+                              if (nameController.text.isNotEmpty) {
+                                final leaderboardService =
+                                    Provider.of<LeaderboardService>(context, listen: false);
+                                final newGroup = LeaderboardGroup(
+                                  id: DateTime.now().millisecondsSinceEpoch.toString(),
+                                  name: nameController.text,
+                                  description: descriptionController.text,
+                                  creatorId: 'defaultUser',
+                                  isPublic: isPublic,
+                                  memberIds: ['defaultUser'],
+                                );
+                                leaderboardService.addGroup(newGroup);
                                 setState(() {
-                                  _isLoading = false;
+                                  _selectedGroupId = newGroup.id;
+                                  _isLoading = true;
                                 });
-                              });
-                            }
-                          },
-                          child: const Text('Create'),
-                        ),
-                      ],
-                    ),
-                  ],
+                                Navigator.of(context).pop();
+                                Future.delayed(const Duration(milliseconds: 500), () {
+                                  setState(() {
+                                    _isLoading = false;
+                                  });
+                                });
+                              }
+                            },
+                            child: const Text('Create'),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
                 ),
               ),
             );
@@ -801,60 +799,62 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(24),
         ),
-        child: Padding(
-          padding: const EdgeInsets.all(24.0),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Row(
-                children: [
-                  Container(
-                    padding: const EdgeInsets.all(12),
-                    decoration: BoxDecoration(
-                      color: Theme.of(context).colorScheme.primaryContainer,
-                      shape: BoxShape.circle,
+        child: SingleChildScrollView(
+          child: Padding(
+            padding: const EdgeInsets.all(24.0),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Row(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(12),
+                      decoration: BoxDecoration(
+                        color: Theme.of(context).colorScheme.primaryContainer,
+                        shape: BoxShape.circle,
+                      ),
+                      child: Icon(
+                        Icons.share,
+                        color: Theme.of(context).colorScheme.onPrimaryContainer,
+                      ),
                     ),
-                    child: Icon(
-                      Icons.share,
-                      color: Theme.of(context).colorScheme.onPrimaryContainer,
-                    ),
-                  ),
-                  const SizedBox(width: 16),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'Invite Friends',
-                          style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                                fontWeight: FontWeight.bold,
-                              ),
-                        ),
-                        Text(
-                          'Share your progress with friends',
-                          style: TextStyle(
-                            color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    const SizedBox(width: 16),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Invite Friends',
+                            style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                                  fontWeight: FontWeight.bold,
+                                ),
                           ),
-                        ),
-                      ],
+                          Text(
+                            'Share your progress with friends',
+                            style: TextStyle(
+                              color: Theme.of(context).colorScheme.onSurfaceVariant,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 24),
-              _buildInviteOption('Copy Link', Icons.link),
-              _buildInviteOption('WhatsApp', Icons.chat),
-              _buildInviteOption('Email', Icons.email),
-              _buildInviteOption('More Options', Icons.more_horiz),
-              const SizedBox(height: 8),
-              TextButton(
-                onPressed: () => Navigator.pop(context),
-                child: const Text('Cancel'),
-                style: TextButton.styleFrom(
-                  minimumSize: const Size(double.infinity, 45),
+                  ],
                 ),
-              ),
-            ],
+                const SizedBox(height: 24),
+                _buildInviteOption('Copy Link', Icons.link),
+                _buildInviteOption('WhatsApp', Icons.chat),
+                _buildInviteOption('Email', Icons.email),
+                _buildInviteOption('More Options', Icons.more_horiz),
+                const SizedBox(height: 8),
+                TextButton(
+                  onPressed: () => Navigator.pop(context),
+                  child: const Text('Cancel'),
+                  style: TextButton.styleFrom(
+                    minimumSize: const Size(double.infinity, 45),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -1001,6 +1001,7 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
         ),
         padding: const EdgeInsets.all(16),
         child: Column(
+          mainAxisSize: MainAxisSize.min,
           children: [
             Container(
               padding: const EdgeInsets.all(10),
@@ -1029,6 +1030,8 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
                     color: colorScheme.onSurface,
                   ),
               textAlign: TextAlign.center,
+              overflow: TextOverflow.ellipsis,
+              maxLines: 1,
             ),
             const SizedBox(height: 6),
             Container(
@@ -1044,6 +1047,8 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
                       fontWeight: FontWeight.w500,
                     ),
                 textAlign: TextAlign.center,
+                overflow: TextOverflow.ellipsis,
+                maxLines: 1,
               ),
             ),
             const SizedBox(height: 10),
@@ -1054,6 +1059,8 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
                     color: primaryColor,
                   ),
               textAlign: TextAlign.center,
+              overflow: TextOverflow.ellipsis,
+              maxLines: 1,
             ),
           ],
         ),
