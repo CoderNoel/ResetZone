@@ -90,6 +90,12 @@ class _DayActivityClockState extends State<DayActivityClock> {
     final now = _currentTime;
     final minutesPassed = now.hour * 60 + now.minute;
     final dayProgress = minutesPassed / (24 * 60);
+    
+    // Convert to 12-hour clock position for the time indicator
+    // Since the clock face shows "12" at top and "6" at bottom, we need 12-hour positioning
+    final hour12 = now.hour % 12; // Convert 24-hour to 12-hour
+    final minutesIn12Hour = hour12 * 60 + now.minute;
+    final progress12Hour = minutesIn12Hour / (12 * 60);
 
     // Generate activity segments from events and usage data
     final activitySegments = _generateActivitySegments(context);
@@ -138,7 +144,7 @@ class _DayActivityClockState extends State<DayActivityClock> {
             child: Transform.translate(
               offset: _positionOnCircle(
                 widget.size / 2 - 16,
-                dayProgress * 2 * pi - pi / 2,
+                progress12Hour * 2 * pi - pi / 2,
               ),
               child: Container(
                 width: 32,
@@ -190,47 +196,63 @@ class _DayActivityClockState extends State<DayActivityClock> {
                       color: colorScheme.primary,
                     ),
                   ),
-                  const SizedBox(height: 4),
+                  const SizedBox(height: 2),
                   if (currentActivity != null) ...[
                     Text(
                       'Currently',
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
                         color: colorScheme.onSurfaceVariant,
-                        fontSize: 10,
+                        fontSize: 9,
                       ),
                     ),
-                    Text(
-                      _getActivityLabel(currentActivity.category),
-                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        fontWeight: FontWeight.w600,
-                        color: currentActivity.color,
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 4),
+                      child: Text(
+                        currentActivity.label ?? _getActivityLabel(currentActivity.category),
+                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                          fontWeight: FontWeight.w600,
+                          color: currentActivity.color,
+                          fontSize: 13,
+                        ),
+                        textAlign: TextAlign.center,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
                       ),
-                      textAlign: TextAlign.center,
                     ),
                   ] else ...[
+                    Text(
+                      'Currently',
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        color: colorScheme.onSurfaceVariant,
+                        fontSize: 9,
+                      ),
+                    ),
                     Text(
                       'Free Time',
                       style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                         fontWeight: FontWeight.w600,
                         color: colorScheme.onSurfaceVariant,
+                        fontSize: 13,
                       ),
                     ),
                   ],
                   if (nextActivity != null) ...[
-                    const SizedBox(height: 4),
+                    const SizedBox(height: 2),
                     Text(
-                      'Next: ${_getActivityLabel(nextActivity.category)}',
+                      'Next: ${nextActivity.label ?? _getActivityLabel(nextActivity.category)}',
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
                         color: colorScheme.onSurfaceVariant,
-                        fontSize: 10,
+                        fontSize: 9,
                       ),
                       textAlign: TextAlign.center,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                     ),
                     Text(
                       timeFormat.format(nextActivity.startTime),
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
                         color: nextActivity.color,
-                        fontSize: 10,
+                        fontSize: 9,
                         fontWeight: FontWeight.w500,
                       ),
                     ),
@@ -305,41 +327,46 @@ class _DayActivityClockState extends State<DayActivityClock> {
   List<ActivitySegment> _generateActivitySegments(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
     final segments = <ActivitySegment>[];
-
-    // Add sleep periods (assuming 11 PM - 7 AM)
     final today = DateTime.now();
-    final sleepStart = DateTime(today.year, today.month, today.day - 1, 23, 0);
-    final sleepEnd = DateTime(today.year, today.month, today.day, 7, 0);
 
-    if (sleepEnd.isAfter(DateTime.now().subtract(const Duration(days: 1)))) {
-      segments.add(
-        ActivitySegment(
-          category: ActivityCategory.sleep,
-          startTime: sleepStart,
-          endTime: sleepEnd,
-          label: 'Sleep',
-          color: Colors.indigo.shade300,
-        ),
-      );
-    }
+    // Add sleep periods - split overnight sleep into two segments to avoid midnight wraparound
+    // First segment: 11 PM to midnight (same day)
+    final sleepStart1 = DateTime(today.year, today.month, today.day - 1, 23, 0);
+    final sleepEnd1 = DateTime(today.year, today.month, today.day, 0, 0);
+    
+    // Second segment: midnight to 8 AM (current day)
+    final sleepStart2 = DateTime(today.year, today.month, today.day, 0, 0);
+    final sleepEnd2 = DateTime(today.year, today.month, today.day, 8, 0);
+
+    // Only add the current day sleep portion (midnight to 8 AM)
+    segments.add(
+      ActivitySegment(
+        category: ActivityCategory.sleep,
+        startTime: sleepStart2,
+        endTime: sleepEnd2,
+        label: 'Sleep',
+        color: Colors.indigo.shade300,
+      ),
+    );
 
     // Convert calendar events to activity segments
+    final calendarSegments = <ActivitySegment>[];
     for (final event in widget.events) {
       final category = _categorizeEvent(event);
-      segments.add(
-        ActivitySegment(
-          category: category,
-          startTime: event.startTime,
-          endTime: event.endTime,
-          label: event.title,
-          color: _getCategoryColor(category, colorScheme),
-        ),
+      final segment = ActivitySegment(
+        category: category,
+        startTime: event.startTime,
+        endTime: event.endTime,
+        label: event.title,
+        color: _getCategoryColor(category, colorScheme),
       );
+      calendarSegments.add(segment);
+      segments.add(segment);
     }
 
-    // Add screen time segments (distributed throughout the day)
+    // Add screen time segments only in gaps between calendar events
     if (widget.totalScreenMinutes > 0 && widget.appUsageData != null) {
-      _addScreenTimeSegments(segments, colorScheme);
+      _addScreenTimeSegments(segments, colorScheme, calendarSegments);
     }
 
     // Sort segments by start time
@@ -351,8 +378,8 @@ class _DayActivityClockState extends State<DayActivityClock> {
   void _addScreenTimeSegments(
     List<ActivitySegment> segments,
     ColorScheme colorScheme,
+    List<ActivitySegment> calendarSegments,
   ) {
-    // Add social media and entertainment as distinct segments
     final socialMediaTime =
         widget.appUsageData
             ?.where((app) => app.isSocialMedia)
@@ -360,37 +387,80 @@ class _DayActivityClockState extends State<DayActivityClock> {
         0;
 
     if (socialMediaTime > 0) {
-      // Distribute social media usage across typical usage periods
-      final usagePeriods = [
-        [8, 0, 30], // Morning scroll
-        [12, 30, 20], // Lunch break
-        [18, 0, 40], // Evening
-        [21, 0, socialMediaTime - 90], // Night
-      ];
-
-      for (final period in usagePeriods) {
-        if (period[2] > 0) {
-          final start = DateTime(
-            DateTime.now().year,
-            DateTime.now().month,
-            DateTime.now().day,
-            period[0],
-            period[1],
-          );
-          final end = start.add(Duration(minutes: period[2]));
-
+      final today = DateTime.now();
+      
+      // Find gaps between calendar events where we can add screen time
+      final availableSlots = _findAvailableTimeSlots(calendarSegments, today);
+      
+      // Distribute screen time more intelligently in available slots
+      int remainingTime = socialMediaTime;
+      
+      for (final slot in availableSlots) {
+        if (remainingTime <= 0) break;
+        
+        final slotDuration = slot[1].difference(slot[0]).inMinutes;
+        final usageInSlot = (remainingTime > slotDuration) 
+            ? slotDuration.clamp(10, 45) // Use 10-45 min per slot
+            : remainingTime;
+        
+        if (usageInSlot >= 10) { // Only add if at least 10 minutes
+          final endTime = slot[0].add(Duration(minutes: usageInSlot));
+          
           segments.add(
             ActivitySegment(
               category: ActivityCategory.social,
-              startTime: start,
-              endTime: end,
+              startTime: slot[0],
+              endTime: endTime,
               label: 'Social Media',
               color: colorScheme.secondary,
             ),
           );
+          
+          remainingTime -= usageInSlot;
         }
       }
     }
+  }
+
+  // Helper method to find available time slots between calendar events
+  List<List<DateTime>> _findAvailableTimeSlots(
+    List<ActivitySegment> calendarSegments,
+    DateTime today,
+  ) {
+    final slots = <List<DateTime>>[];
+    final sortedEvents = List<ActivitySegment>.from(calendarSegments);
+    sortedEvents.sort((a, b) => a.startTime.compareTo(b.startTime));
+    
+    // Define typical screen time periods to look for gaps
+    final potentialSlots = [
+      [DateTime(today.year, today.month, today.day, 8, 45), DateTime(today.year, today.month, today.day, 9, 0)], // After morning routine
+      [DateTime(today.year, today.month, today.day, 10, 30), DateTime(today.year, today.month, today.day, 10, 45)], // After tutorial
+      [DateTime(today.year, today.month, today.day, 15, 0), DateTime(today.year, today.month, today.day, 15, 15)], // After presentation
+      [DateTime(today.year, today.month, today.day, 16, 15), DateTime(today.year, today.month, today.day, 16, 30)], // After team meeting
+      [DateTime(today.year, today.month, today.day, 17, 30), DateTime(today.year, today.month, today.day, 18, 0)], // After code review
+      [DateTime(today.year, today.month, today.day, 19, 0), DateTime(today.year, today.month, today.day, 19, 30)], // After dinner
+      [DateTime(today.year, today.month, today.day, 21, 30), DateTime(today.year, today.month, today.day, 22, 30)], // Evening
+    ];
+    
+    for (final potentialSlot in potentialSlots) {
+      final startTime = potentialSlot[0];
+      final endTime = potentialSlot[1];
+      
+      // Check if this slot conflicts with any calendar event
+      bool hasConflict = false;
+      for (final event in sortedEvents) {
+        if ((startTime.isBefore(event.endTime) && endTime.isAfter(event.startTime))) {
+          hasConflict = true;
+          break;
+        }
+      }
+      
+      if (!hasConflict) {
+        slots.add([startTime, endTime]);
+      }
+    }
+    
+    return slots;
   }
 
   ActivityCategory _categorizeEvent(CalendarEvent event) {
@@ -409,14 +479,23 @@ class _DayActivityClockState extends State<DayActivityClock> {
     if (content.contains('class') ||
         content.contains('lecture') ||
         content.contains('study') ||
+        content.contains('tutorial') ||
+        content.contains('comp') ||
         content.contains('homework') ||
-        content.contains('assignment')) {
+        content.contains('assignment') ||
+        content.contains('preparation') ||
+        content.contains('prep') ||
+        content.contains('rehearsal')) {
       return ActivityCategory.study;
     }
 
-    if (content.contains('work') ||
+    if (content.contains('presentation') ||
+        content.contains('demo') ||
         content.contains('meeting') ||
-        content.contains('office')) {
+        content.contains('work') ||
+        content.contains('office') ||
+        content.contains('review') ||
+        content.contains('debrief')) {
       return ActivityCategory.work;
     }
 
@@ -424,7 +503,8 @@ class _DayActivityClockState extends State<DayActivityClock> {
         content.contains('dinner') ||
         content.contains('breakfast') ||
         content.contains('meal') ||
-        content.contains('eat')) {
+        content.contains('eat') ||
+        content.contains('break')) {
       return ActivityCategory.meals;
     }
 
@@ -434,6 +514,15 @@ class _DayActivityClockState extends State<DayActivityClock> {
         content.contains('train') ||
         content.contains('travel')) {
       return ActivityCategory.commute;
+    }
+
+    if (content.contains('personal') ||
+        content.contains('wind down') ||
+        content.contains('relax') ||
+        content.contains('routine') ||
+        content.contains('sleep') ||
+        content.contains('bed')) {
+      return ActivityCategory.personal;
     }
 
     return event.isProductiveActivity
@@ -499,6 +588,22 @@ class _DayActivityClockState extends State<DayActivityClock> {
     List<ActivitySegment> segments,
     DateTime now,
   ) {
+    // First, prioritize calendar events (real events) that are currently happening
+    final currentCalendarSegments = segments.where((segment) => 
+      now.isAfter(segment.startTime) && 
+      now.isBefore(segment.endTime) &&
+      segment.label != null &&
+      segment.label != 'Social Media' &&
+      segment.category != ActivityCategory.social
+    ).toList();
+    
+    if (currentCalendarSegments.isNotEmpty) {
+      // If multiple calendar events overlap, return the most recently started one
+      currentCalendarSegments.sort((a, b) => b.startTime.compareTo(a.startTime));
+      return currentCalendarSegments.first;
+    }
+    
+    // If no calendar events, fall back to any current segment including social media
     for (final segment in segments) {
       if (now.isAfter(segment.startTime) && now.isBefore(segment.endTime)) {
         return segment;
@@ -511,6 +616,20 @@ class _DayActivityClockState extends State<DayActivityClock> {
     List<ActivitySegment> segments,
     DateTime now,
   ) {
+    // First, try to find calendar events (real events) that are upcoming
+    final calendarSegments = segments.where((segment) => 
+      segment.startTime.isAfter(now) && 
+      segment.label != null && 
+      segment.label != 'Social Media' &&
+      segment.category != ActivityCategory.social
+    ).toList();
+    
+    if (calendarSegments.isNotEmpty) {
+      calendarSegments.sort((a, b) => a.startTime.compareTo(b.startTime));
+      return calendarSegments.first;
+    }
+    
+    // If no calendar events, fall back to any upcoming segment
     for (final segment in segments) {
       if (segment.startTime.isAfter(now)) {
         return segment;
@@ -646,29 +765,8 @@ class ActivityClockPainter extends CustomPainter {
       progressPaint,
     );
 
-    // Draw a prominent current time indicator line
-    final timeIndicatorPaint =
-        Paint()
-          ..color = Colors.red.withOpacity(0.8)
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 3
-          ..strokeCap = StrokeCap.round;
-
-    final timeAngle = dayProgress * 2 * pi - pi / 2;
-    final startRadius = radius - 20;
-    final endRadius = radius + 15;
-
-    final startPoint = Offset(
-      center.dx + startRadius * cos(timeAngle),
-      center.dy + startRadius * sin(timeAngle),
-    );
-
-    final endPoint = Offset(
-      center.dx + endRadius * cos(timeAngle),
-      center.dy + endRadius * sin(timeAngle),
-    );
-
-    canvas.drawLine(startPoint, endPoint, timeIndicatorPaint);
+    // Note: Removed the red needle indicator as the blue circle indicator 
+    // in the main widget already shows the current time correctly
   }
 
   @override
