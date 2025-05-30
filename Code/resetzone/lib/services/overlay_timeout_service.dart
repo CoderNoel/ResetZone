@@ -5,25 +5,25 @@ import 'user_preferences_service.dart';
 import '../models/break_stats.dart';
 
 class OverlayTimeoutService extends ChangeNotifier {
-  // 默认超时时间（分钟）
+  // Default timeout time (minutes)
   static const int DEFAULT_TIMEOUT_MINUTES = 30;
   
-  // 用户是否已经超时
+  // Whether user has timed out
   bool _isTimedOut = false;
   
-  // 当前会话开始时间
+  // Current session start time
   DateTime _sessionStartTime = DateTime.now();
   
-  // 定时器用于检查超时
+  // Timer for checking timeout
   Timer? _timeoutCheckTimer;
   
-  // 当前超时时间设置（分钟）
+  // Current timeout setting (minutes)
   int _timeoutMinutes = DEFAULT_TIMEOUT_MINUTES;
   
-  // 叠加状态
+  // Overlay state
   bool _isOverlayVisible = false;
   
-  // 休息统计
+  // Break statistics
   int _totalBreaksTaken = 0;
   int _breaksTakenToday = 0;
   int _consecutiveBreaks = 0;
@@ -31,7 +31,7 @@ class OverlayTimeoutService extends ChangeNotifier {
   int _totalPointsEarned = 0;
   DateTime _lastBreakDate = DateTime.now();
   
-  // 成就列表
+  // Achievement list
   List<BreakAchievement> _achievements = [];
   
   // Getters
@@ -46,47 +46,47 @@ class OverlayTimeoutService extends ChangeNotifier {
   int get totalPointsEarned => _totalPointsEarned;
   List<BreakAchievement> get achievements => _achievements;
   
-  // 获取当前会话已经持续的分钟数
+  // Get current session duration in minutes
   int get sessionDurationMinutes {
     return DateTime.now().difference(_sessionStartTime).inMinutes;
   }
   
-  // 剩余分钟数
+  // Remaining minutes
   int get remainingMinutes {
     final elapsed = sessionDurationMinutes;
     return elapsed >= _timeoutMinutes ? 0 : _timeoutMinutes - elapsed;
   }
   
-  // 构造函数
+  // Constructor
   OverlayTimeoutService() {
-    // 开始计时器，每分钟检查一次
+    // Start timer, check every minute
     _startTimeoutCheck();
-    // 加载休息统计数据
+    // Load break statistics data
     _loadBreakStatistics();
-    // 初始化成就系统
+    // Initialize achievement system
     _initAchievements();
   }
   
-  // 从用户首选项加载超时设置
+  // Load timeout settings from user preferences
   void loadTimeoutSettings(UserPreferencesService userPrefs) {
     _timeoutMinutes = userPrefs.appUsageTimeoutMinutes;
     notifyListeners();
   }
   
-  // 设置超时分钟数
+  // Set timeout minutes
   void setTimeoutMinutes(int minutes) {
     _timeoutMinutes = minutes;
     notifyListeners();
   }
   
-  // 重置会话计时器
+  // Reset session timer
   void resetSessionTimer() {
     _sessionStartTime = DateTime.now();
     _isTimedOut = false;
     notifyListeners();
   }
   
-  // 启动超时检查定时器
+  // Start timeout check timer
   void _startTimeoutCheck() {
     _timeoutCheckTimer?.cancel();
     _timeoutCheckTimer = Timer.periodic(const Duration(minutes: 1), (_) {
@@ -94,7 +94,7 @@ class OverlayTimeoutService extends ChangeNotifier {
     });
   }
   
-  // 检查是否超时
+  // Check if timed out
   void _checkForTimeout() {
     final elapsed = DateTime.now().difference(_sessionStartTime).inMinutes;
     
@@ -104,38 +104,38 @@ class OverlayTimeoutService extends ChangeNotifier {
     }
   }
   
-  // 显示超时叠加层
+  // Show timeout overlay
   void showOverlay(BuildContext context) {
     if (_isOverlayVisible) return;
     
     _isOverlayVisible = true;
     
-    // 使用 OverlayEntry 显示叠加层
+    // Use OverlayEntry to show overlay
     final overlayEntry = OverlayEntry(
       builder: (context) => TimeoutOverlayWidget(
         onDismiss: () => hideOverlay(),
         onContinue: () {
-          // 用户选择继续使用，重置计时器
+          // User chooses to continue, reset timer
           resetSessionTimer();
           hideOverlay();
         },
         onExit: () {
-          // 用户选择退出，隐藏叠加层
+          // User chooses to exit, hide overlay
           hideOverlay();
-          // 可以添加额外的退出逻辑，如导航到休息页面等
+          // Can add additional exit logic, like navigating to break page
         },
       ),
     );
     
     Overlay.of(context).insert(overlayEntry);
     
-    // 保存 OverlayEntry 以供后续移除
+    // Save OverlayEntry for later removal
     _currentOverlay = overlayEntry;
     
     notifyListeners();
   }
   
-  // 隐藏叠加层
+  // Hide overlay
   void hideOverlay() {
     if (!_isOverlayVisible) return;
     
@@ -146,61 +146,61 @@ class OverlayTimeoutService extends ChangeNotifier {
     notifyListeners();
   }
   
-  // 检查是否应该显示叠加层
+  // Check if overlay should be shown
   bool shouldShowOverlay() {
     return _isTimedOut && !_isOverlayVisible;
   }
   
-  // 当前显示的叠加层
+  // Currently displayed overlay
   OverlayEntry? _currentOverlay;
   
-  // 记录休息数据
+  // Record break data
   void recordBreakTaken(int breakDurationMinutes) {
     _totalBreaksTaken++;
     _totalBreakTimeMinutes += breakDurationMinutes;
     
-    // 检查是否是今天的首次休息
+    // Check if this is the first break of today
     final today = DateTime.now();
     final lastBreakDay = DateTime(_lastBreakDate.year, _lastBreakDate.month, _lastBreakDate.day);
     final todayDate = DateTime(today.year, today.month, today.day);
     
     if (todayDate.isAtSameMomentAs(lastBreakDay)) {
-      // 同一天内的休息
+      // Break within the same day
       _breaksTakenToday++;
     } else {
-      // 新的一天
+      // New day
       _breaksTakenToday = 1;
       
-      // 检查连续休息
+      // Check consecutive breaks
       if (todayDate.difference(lastBreakDay).inDays == 1) {
-        // 连续休息多一天
+        // One more day of consecutive breaks
         _consecutiveBreaks++;
       } else {
-        // 休息链中断
+        // Break chain interrupted
         _consecutiveBreaks = 1;
       }
     }
     
     _lastBreakDate = today;
     
-    // 计算获得的积分
+    // Calculate earned points
     final points = calculateBreakRewardPoints();
     _totalPointsEarned += points;
     
-    // 更新成就进度
+    // Update achievement progress
     _updateAchievements();
     
-    // 保存统计数据
+    // Save statistics data
     _saveBreakStatistics();
     
-    // 通知监听器数据已更改
+    // Notify listeners that data has changed
     notifyListeners();
   }
   
-  // 初始化成就系统
+  // Initialize achievement system
   void _initAchievements() {
     _achievements = defaultBreakAchievements.map((achievement) {
-      // 根据当前统计数据计算进度
+      // Calculate progress based on current statistics
       int progress = 0;
       
       switch (achievement.id) {
@@ -238,13 +238,13 @@ class OverlayTimeoutService extends ChangeNotifier {
     }).toList();
   }
   
-  // 更新成就进度
+  // Update achievement progress
   void _updateAchievements() {
     for (int i = 0; i < _achievements.length; i++) {
       final achievement = _achievements[i];
       int progress = 0;
       
-      // 根据成就ID计算当前进度
+      // Calculate current progress based on achievement ID
       switch (achievement.id) {
         case 'break_beginner':
           progress = _totalBreaksTaken > 0 ? 1 : 0;
@@ -273,13 +273,13 @@ class OverlayTimeoutService extends ChangeNotifier {
       
       final isUnlocked = progress >= achievement.targetValue;
       
-      // 检查是否是新解锁的成就
+      // Check if this is a newly unlocked achievement
       if (isUnlocked && !achievement.isUnlocked) {
-        // 这里可以添加解锁成就的奖励逻辑
+        // Here you can add reward logic for unlocking achievements
         _totalPointsEarned += achievement.pointsReward;
       }
       
-      // 更新成就状态
+      // Update achievement status
       _achievements[i] = achievement.copyWith(
         progress: progress,
         isUnlocked: isUnlocked,
@@ -287,7 +287,7 @@ class OverlayTimeoutService extends ChangeNotifier {
     }
   }
   
-  // 获取休息统计数据
+  // Get break statistics data
   BreakStats getBreakStats() {
     return BreakStats(
       totalBreaksTaken: _totalBreaksTaken,
@@ -298,37 +298,37 @@ class OverlayTimeoutService extends ChangeNotifier {
     );
   }
   
-  // 获取已解锁的成就
+  // Get unlocked achievements
   List<BreakAchievement> getUnlockedAchievements() {
     return _achievements.where((a) => a.isUnlocked).toList();
   }
   
-  // 获取进行中的成就
+  // Get achievements in progress
   List<BreakAchievement> getInProgressAchievements() {
     return _achievements.where((a) => !a.isUnlocked).toList();
   }
   
-  // 加载休息统计数据
+  // Load break statistics data
   Future<void> _loadBreakStatistics() async {
-    // 这里可以从SharedPreferences加载数据
-    // 目前使用默认值
+    // Here you can load data from SharedPreferences
+    // Currently using default values
   }
   
-  // 保存休息统计数据
+  // Save break statistics data
   Future<void> _saveBreakStatistics() async {
-    // 这里可以保存到SharedPreferences
-    // 暂时不实现
+    // Here you can save to SharedPreferences
+    // Not implemented for now
   }
   
-  // 计算用户应获得的积分奖励
+  // Calculate the points reward the user should get
   int calculateBreakRewardPoints() {
-    // 基础积分
+    // Base points
     int points = 5;
     
-    // 连续休息奖励 (每连续休息一天多1分)
+    // Consecutive break bonus (1 additional point for each consecutive day)
     points += (_consecutiveBreaks > 1) ? (_consecutiveBreaks - 1) : 0;
     
-    // 频率奖励 (当天第N次休息多N分)
+    // Frequency bonus (N additional points for the Nth break of the day)
     points += (_breaksTakenToday > 1) ? (_breaksTakenToday - 1) : 0;
     
     return points;
