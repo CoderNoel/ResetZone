@@ -90,10 +90,6 @@ class _AppStartupState extends State<AppStartup> {
     final shouldShowOnboarding = widget.userPrefs.isFirstLaunch && 
         (widget.userPrefs.currentUser?.name.isEmpty ?? true);
     
-    print('DEBUG: isFirstLaunch: ${widget.userPrefs.isFirstLaunch}');
-    print('DEBUG: currentUser name: "${widget.userPrefs.currentUser?.name ?? 'null'}"');
-    print('DEBUG: shouldShowOnboarding: $shouldShowOnboarding');
-    
     setState(() {
       _showOnboarding = shouldShowOnboarding;
     });
