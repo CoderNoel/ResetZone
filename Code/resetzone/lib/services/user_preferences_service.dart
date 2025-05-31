@@ -191,6 +191,22 @@ class UserPreferencesService extends ChangeNotifier {
     notifyListeners();
   }
 
+  // Method to reset onboarding for testing purposes
+  Future<void> resetOnboarding() async {
+    if (_prefs == null) return;
+    
+    _isFirstLaunch = true;
+    await _prefs!.setBool('has_launched_before', false);
+    
+    // Also clear user name to trigger onboarding
+    if (_currentUser != null) {
+      final resetUser = _currentUser!.copyWith(name: '');
+      await saveUser(resetUser);
+    }
+    
+    notifyListeners();
+  }
+
   Future<void> updateInterests(List<String> interests) async {
     if (_prefs == null) return;
     

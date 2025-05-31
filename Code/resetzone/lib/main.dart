@@ -67,14 +67,36 @@ class AppStartup extends StatefulWidget {
 }
 
 class _AppStartupState extends State<AppStartup> {
-  bool _showOnboarding = false;
+  bool? _showOnboarding;
 
   @override
   void initState() {
     super.initState();
-    // Check if it's the first launch and user hasn't set their name
-    _showOnboarding = widget.userPrefs.isFirstLaunch && 
+    _checkOnboardingStatus();
+  }
+
+  void _checkOnboardingStatus() {
+    // Wait for the preferences to be fully initialized
+    if (!widget.userPrefs.isInitialized) {
+      // If not initialized yet, wait and check again
+      Future.delayed(const Duration(milliseconds: 100), () {
+        if (mounted) {
+          _checkOnboardingStatus();
+        }
+      });
+      return;
+    }
+
+    final shouldShowOnboarding = widget.userPrefs.isFirstLaunch && 
         (widget.userPrefs.currentUser?.name.isEmpty ?? true);
+    
+    print('DEBUG: isFirstLaunch: ${widget.userPrefs.isFirstLaunch}');
+    print('DEBUG: currentUser name: "${widget.userPrefs.currentUser?.name ?? 'null'}"');
+    print('DEBUG: shouldShowOnboarding: $shouldShowOnboarding');
+    
+    setState(() {
+      _showOnboarding = shouldShowOnboarding;
+    });
   }
 
   void _onOnboardingComplete() {
@@ -85,7 +107,28 @@ class _AppStartupState extends State<AppStartup> {
 
   @override
   Widget build(BuildContext context) {
-    if (_showOnboarding) {
+    // Show loading while determining onboarding status
+    if (_showOnboarding == null) {
+      return Scaffold(
+        body: Center(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              CircularProgressIndicator(
+                color: Theme.of(context).colorScheme.primary,
+              ),
+              const SizedBox(height: 16),
+              Text(
+                'Loading...',
+                style: Theme.of(context).textTheme.bodyLarge,
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+    
+    if (_showOnboarding!) {
       return OnboardingScreen(onComplete: _onOnboardingComplete);
     } else {
       return const AppNavigation();
