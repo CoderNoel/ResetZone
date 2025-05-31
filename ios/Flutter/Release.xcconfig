@@ -1,0 +1,6 @@
+#include "Generated.xcconfig"
+#include "Pods/Target Support Files/Pods-Runner/Pods-Runner.release.xcconfig"
+
+ENABLE_BITCODE=NO
+FLUTTER_BUILD_MODE=release
+ONLY_ACTIVE_ARCH=NO 
