@@ -8,7 +8,6 @@ import '../widgets/app_usage_card.dart';
 import '../widgets/day_activity_clock.dart';
 import '../widgets/activity_legend.dart';
 import '../widgets/schedule_calendar.dart';
-import '../widgets/name_input_dialog.dart';
 import 'add_event_screen.dart';
 import '../services/overlay_timeout_service.dart';
 
@@ -27,33 +26,7 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   void initState() {
     super.initState();
-    // Check if it's first launch and show name input dialog after the first frame is rendered
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      _checkFirstLaunch();
-    });
-  }
-  
-  void _checkFirstLaunch() async {
-    final userPrefs = Provider.of<UserPreferencesService>(context, listen: false);
-    
-    // Ensure the service is fully initialized before checking
-    if (!userPrefs.isInitialized) {
-      await userPrefs.initialize();
-    }
-    
-    // Only show the dialog if it's truly the first launch AND the user has no name
-    if (userPrefs.isFirstLaunch && (userPrefs.currentUser?.name.isEmpty ?? true)) {
-      final result = await showDialog<String>(
-        context: context,
-        barrierDismissible: false,
-        builder: (context) => const NameInputDialog(),
-      );
-      
-      if (result != null && result.isNotEmpty) {
-        await userPrefs.updateUserName(result);
-        await userPrefs.setFirstLaunchComplete();
-      }
-    }
+    // No need for first launch check anymore - handled by onboarding screen
   }
   
   @override

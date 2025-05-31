@@ -6,6 +6,7 @@ import 'package:resetzone/screens/stats_screen.dart';
 import 'package:resetzone/screens/hobby_screen.dart';
 import 'package:resetzone/screens/leaderboard_screen.dart';
 import 'package:resetzone/screens/settings_screen.dart';
+import 'package:resetzone/screens/onboarding_screen.dart';
 import 'package:resetzone/services/app_usage_service.dart';
 import 'package:resetzone/services/user_preferences_service.dart';
 import 'package:resetzone/services/calendar_service.dart';
@@ -50,9 +51,45 @@ class MyApp extends StatelessWidget {
         title: 'ResetZone',
         debugShowCheckedModeBanner: false,
         theme: AppTheme.lightTheme,
-        home: const AppNavigation(),
+        home: AppStartup(userPrefs: userPrefs),
       ),
     );
+  }
+}
+
+class AppStartup extends StatefulWidget {
+  final UserPreferencesService userPrefs;
+
+  const AppStartup({super.key, required this.userPrefs});
+
+  @override
+  State<AppStartup> createState() => _AppStartupState();
+}
+
+class _AppStartupState extends State<AppStartup> {
+  bool _showOnboarding = false;
+
+  @override
+  void initState() {
+    super.initState();
+    // Check if it's the first launch and user hasn't set their name
+    _showOnboarding = widget.userPrefs.isFirstLaunch && 
+        (widget.userPrefs.currentUser?.name.isEmpty ?? true);
+  }
+
+  void _onOnboardingComplete() {
+    setState(() {
+      _showOnboarding = false;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (_showOnboarding) {
+      return OnboardingScreen(onComplete: _onOnboardingComplete);
+    } else {
+      return const AppNavigation();
+    }
   }
 }
 
