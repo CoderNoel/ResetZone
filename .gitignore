@@ -15,3 +15,4 @@ android/.gradle/
 # Legacy src directory
 Code/src/sync_with_main.sh
 EXPERIMENTAL_README.md
+Code/resetzone/ios/Runner.xcodeproj/project.pbxproj
