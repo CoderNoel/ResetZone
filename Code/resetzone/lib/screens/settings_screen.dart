@@ -16,7 +16,7 @@ class SettingsScreen extends StatelessWidget {
     final interventionService = Provider.of<InterventionService>(context);
     final overlayTimeoutService = Provider.of<OverlayTimeoutService>(context);
     final colorScheme = Theme.of(context).colorScheme;
-    
+
     return Scaffold(
       body: SafeArea(
         child: CustomScrollView(
@@ -34,320 +34,302 @@ class SettingsScreen extends StatelessWidget {
                 ),
               ),
             ),
-            
+
             // User profile section
             SliverToBoxAdapter(
-              child: _buildSection(
-                context,
-                'Profile',
-                [
-                  _buildProfileTile(context, userPrefs),
-                ],
-              ),
+              child: _buildSection(context, 'Profile', [
+                _buildProfileTile(context, userPrefs),
+              ]),
             ),
-            
+
             // Usage goals section
             SliverToBoxAdapter(
-              child: _buildSection(
-                context,
-                'Usage Goals',
-                [
-                  _buildDailyGoalTile(context, userPrefs),
-                  _buildPauseIntervalTile(context, interventionService),
-                ],
-              ),
+              child: _buildSection(context, 'Usage Goals', [
+                _buildDailyGoalTile(context, userPrefs),
+                _buildPauseIntervalTile(context, interventionService),
+              ]),
             ),
-            
+
             // Timeout section
             SliverToBoxAdapter(
-              child: _buildSection(
-                context,
-                'App Timeout Settings',
-                [
-                  _buildTimeoutTile(context, userPrefs, overlayTimeoutService),
-                  _buildSwitchTile(
-                    context,
-                    'Enable Timeout Reminders',
-                    'Show reminders when time limits are reached',
-                    Icons.timer_off_outlined,
-                    userPrefs.enableTimeoutReminders,
-                    (value) => userPrefs.setEnableTimeoutReminders(value),
-                  ),
-                ],
-              ),
+              child: _buildSection(context, 'App Timeout Settings', [
+                _buildTimeoutTile(context, userPrefs, overlayTimeoutService),
+                _buildSwitchTile(
+                  context,
+                  'Enable Timeout Reminders',
+                  'Show reminders when time limits are reached',
+                  Icons.timer_off_outlined,
+                  userPrefs.enableTimeoutReminders,
+                  (value) => userPrefs.setEnableTimeoutReminders(value),
+                ),
+              ]),
             ),
-            
+
             // Notifications section
             SliverToBoxAdapter(
-              child: _buildSection(
-                context,
-                'Notifications',
-                [
-                  _buildSwitchTile(
-                    context,
-                    'Enable Notifications',
-                    'Get reminders for breaks and usage limits',
-                    Icons.notifications,
-                    userPrefs.enableNotifications,
-                    (value) => userPrefs.setEnableNotifications(value),
-                  ),
-                  _buildSwitchTile(
-                    context,
-                    'Hobby Reminders',
-                    'Get suggestions for offline activities',
-                    Icons.sports_tennis,
-                    userPrefs.enableHobbyReminders,
-                    (value) => userPrefs.setEnableHobbyReminders(value),
-                  ),
-                ],
-              ),
+              child: _buildSection(context, 'Notifications', [
+                _buildSwitchTile(
+                  context,
+                  'Enable Notifications',
+                  'Get reminders for breaks and usage limits',
+                  Icons.notifications,
+                  userPrefs.enableNotifications,
+                  (value) => userPrefs.setEnableNotifications(value),
+                ),
+                _buildSwitchTile(
+                  context,
+                  'Hobby Reminders',
+                  'Get suggestions for offline activities',
+                  Icons.sports_tennis,
+                  userPrefs.enableHobbyReminders,
+                  (value) => userPrefs.setEnableHobbyReminders(value),
+                ),
+              ]),
             ),
-            
+
             // Social features section
             SliverToBoxAdapter(
-              child: _buildSection(
-                context,
-                'Social Features',
-                [
-                  _buildSwitchTile(
-                    context,
-                    'Enable Leaderboards',
-                    'Compare your usage with friends',
-                    Icons.leaderboard,
-                    userPrefs.enableLeaderboards,
-                    (value) => userPrefs.setEnableLeaderboards(value),
-                  ),
-                ],
-              ),
+              child: _buildSection(context, 'Social Features', [
+                _buildSwitchTile(
+                  context,
+                  'Enable Leaderboards',
+                  'Compare your usage with friends',
+                  Icons.leaderboard,
+                  userPrefs.enableLeaderboards,
+                  (value) => userPrefs.setEnableLeaderboards(value),
+                ),
+              ]),
             ),
-            
+
             // Research Testing section
             SliverToBoxAdapter(
-              child: _buildSection(
-                context,
-                'Research Testing',
-                [
-                  _buildActionTile(
-                    context,
-                    'Show Onboarding',
-                    'Instantly view the welcome screens for testing',
-                    Icons.play_circle_outline,
-                    colorScheme.tertiary,
-                    () async {
-                      await Navigator.of(context).push(
-                        MaterialPageRoute(
-                          builder: (context) => OnboardingScreen(
-                            onComplete: () {
-                              Navigator.of(context).pop();
+              child: _buildSection(context, 'Research Testing', [
+                _buildActionTile(
+                  context,
+                  'Show Onboarding',
+                  'Instantly view the welcome screens for testing',
+                  Icons.play_circle_outline,
+                  colorScheme.tertiary,
+                  () async {
+                    await Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder:
+                            (context) => OnboardingScreen(
+                              onComplete: () {
+                                Navigator.of(context).pop();
+                              },
+                            ),
+                      ),
+                    );
+                  },
+                ),
+                _buildActionTile(
+                  context,
+                  'Reset Onboarding State',
+                  'Reset app state to show onboarding on next launch',
+                  Icons.refresh,
+                  colorScheme.secondary,
+                  () async {
+                    final confirmed = await showDialog<bool>(
+                      context: context,
+                      builder:
+                          (context) => AlertDialog(
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(24),
+                            ),
+                            title: const Text('Reset Onboarding State'),
+                            content: const Text(
+                              'This will reset the app to first-launch state. You\'ll see the onboarding on next app restart.',
+                            ),
+                            actions: [
+                              TextButton(
+                                onPressed:
+                                    () => Navigator.of(context).pop(false),
+                                child: const Text('Cancel'),
+                              ),
+                              FilledButton(
+                                onPressed:
+                                    () => Navigator.of(context).pop(true),
+                                child: const Text('Reset'),
+                              ),
+                            ],
+                          ),
+                    );
+
+                    if (confirmed == true) {
+                      await userPrefs.resetOnboarding();
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                          content: const Text(
+                            'Onboarding state reset! Restart the app to see welcome screens.',
+                          ),
+                          behavior: SnackBarBehavior.floating,
+                          action: SnackBarAction(
+                            label: 'Show Now',
+                            onPressed: () async {
+                              await Navigator.of(context).push(
+                                MaterialPageRoute(
+                                  builder:
+                                      (context) => OnboardingScreen(
+                                        onComplete: () {
+                                          Navigator.of(context).pop();
+                                        },
+                                      ),
+                                ),
+                              );
                             },
                           ),
                         ),
                       );
-                    },
-                  ),
-                  _buildActionTile(
-                    context,
-                    'Reset Onboarding State',
-                    'Reset app state to show onboarding on next launch',
-                    Icons.refresh,
-                    colorScheme.secondary,
-                    () async {
-                      final confirmed = await showDialog<bool>(
-                        context: context,
-                        builder: (context) => AlertDialog(
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(24),
-                          ),
-                          title: const Text('Reset Onboarding State'),
-                          content: const Text(
-                            'This will reset the app to first-launch state. You\'ll see the onboarding on next app restart.',
-                          ),
-                          actions: [
-                            TextButton(
-                              onPressed: () => Navigator.of(context).pop(false),
-                              child: const Text('Cancel'),
-                            ),
-                            FilledButton(
-                              onPressed: () => Navigator.of(context).pop(true),
-                              child: const Text('Reset'),
-                            ),
-                          ],
-                        ),
-                      );
-                      
-                      if (confirmed == true) {
-                        await userPrefs.resetOnboarding();
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
-                            content: const Text('Onboarding state reset! Restart the app to see welcome screens.'),
-                            behavior: SnackBarBehavior.floating,
-                            action: SnackBarAction(
-                              label: 'Show Now',
-                              onPressed: () async {
-                                await Navigator.of(context).push(
-                                  MaterialPageRoute(
-                                    builder: (context) => OnboardingScreen(
-                                      onComplete: () {
-                                        Navigator.of(context).pop();
-                                      },
-                                    ),
-                                  ),
-                                );
-                              },
-                            ),
-                          ),
-                        );
-                      }
-                    },
-                  ),
-                ],
-              ),
+                    }
+                  },
+                ),
+              ]),
             ),
-            
+
             // About section
             SliverToBoxAdapter(
-              child: _buildSection(
-                context,
-                'About',
-                [
-                  ListTile(
-                    leading: CircleAvatar(
-                      backgroundColor: colorScheme.primaryContainer,
-                      child: Icon(
-                        Icons.info_outline,
-                        color: colorScheme.onPrimaryContainer,
-                      ),
+              child: _buildSection(context, 'About', [
+                ListTile(
+                  leading: CircleAvatar(
+                    backgroundColor: colorScheme.primaryContainer,
+                    child: Icon(
+                      Icons.info_outline,
+                      color: colorScheme.onPrimaryContainer,
                     ),
-                    title: const Text('About ResetZone'),
-                    subtitle: const Text('v1.0.0'),
-                    trailing: Icon(Icons.chevron_right, color: colorScheme.onSurfaceVariant),
-                    onTap: () {
-                      _showAboutDialog(context);
-                    },
                   ),
-                  ListTile(
-                    leading: CircleAvatar(
-                      backgroundColor: colorScheme.primaryContainer,
-                      child: Icon(
-                        Icons.privacy_tip_outlined,
-                        color: colorScheme.onPrimaryContainer,
-                      ),
+                  title: const Text('About ResetZone'),
+                  subtitle: const Text('v1.0.0'),
+                  trailing: Icon(
+                    Icons.chevron_right,
+                    color: colorScheme.onSurfaceVariant,
+                  ),
+                  onTap: () {
+                    _showAboutDialog(context);
+                  },
+                ),
+                ListTile(
+                  leading: CircleAvatar(
+                    backgroundColor: colorScheme.primaryContainer,
+                    child: Icon(
+                      Icons.privacy_tip_outlined,
+                      color: colorScheme.onPrimaryContainer,
                     ),
-                    title: const Text('Privacy Policy'),
-                    trailing: Icon(Icons.chevron_right, color: colorScheme.onSurfaceVariant),
-                    onTap: () {
-                      // Open privacy policy
-                    },
                   ),
-                  ListTile(
-                    leading: CircleAvatar(
-                      backgroundColor: colorScheme.primaryContainer,
-                      child: Icon(
-                        Icons.help_outline,
-                        color: colorScheme.onPrimaryContainer,
-                      ),
+                  title: const Text('Privacy Policy'),
+                  trailing: Icon(
+                    Icons.chevron_right,
+                    color: colorScheme.onSurfaceVariant,
+                  ),
+                  onTap: () {
+                    // Open privacy policy
+                  },
+                ),
+                ListTile(
+                  leading: CircleAvatar(
+                    backgroundColor: colorScheme.primaryContainer,
+                    child: Icon(
+                      Icons.help_outline,
+                      color: colorScheme.onPrimaryContainer,
                     ),
-                    title: const Text('Help & Support'),
-                    trailing: Icon(Icons.chevron_right, color: colorScheme.onSurfaceVariant),
-                    onTap: () {
-                      // Open help & support
-                    },
                   ),
-                ],
-              ),
+                  title: const Text('Help & Support'),
+                  trailing: Icon(
+                    Icons.chevron_right,
+                    color: colorScheme.onSurfaceVariant,
+                  ),
+                  onTap: () {
+                    // Open help & support
+                  },
+                ),
+              ]),
             ),
-            
+
             // Actions section
             SliverToBoxAdapter(
-              child: _buildSection(
-                context,
-                'Actions',
-                [
-                  _buildActionTile(
-                    context,
-                    'Export Data',
-                    'Download your usage statistics',
-                    Icons.download,
-                    colorScheme.primary,
-                    () {
-                      // Export data
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                          content: Text('Your data is being prepared for export'),
-                          behavior: SnackBarBehavior.floating,
-                        ),
+              child: _buildSection(context, 'Actions', [
+                _buildActionTile(
+                  context,
+                  'Export Data',
+                  'Download your usage statistics',
+                  Icons.download,
+                  colorScheme.primary,
+                  () {
+                    // Export data
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                        content: Text('Your data is being prepared for export'),
+                        behavior: SnackBarBehavior.floating,
+                      ),
+                    );
+                  },
+                ),
+                _buildActionTile(
+                  context,
+                  'Reset All Data',
+                  'Clear all your usage statistics and preferences',
+                  Icons.delete_outline,
+                  colorScheme.error,
+                  () {
+                    // Show delete confirmation
+                    _showResetConfirmationDialog(context);
+                  },
+                ),
+                const SizedBox(height: 24),
+              ]),
+            ),
+
+            // Data source section
+            SliverToBoxAdapter(
+              child: _buildSection(context, 'Data Source', [
+                ListTile(
+                  title: const Text('Data Source'),
+                  subtitle: const Text(
+                    'Toggle between real device data or sample data',
+                  ),
+                  trailing: Consumer<AppUsageService>(
+                    builder: (context, usageService, child) {
+                      return Switch(
+                        value: usageService.isUsingRealData,
+                        onChanged: (value) async {
+                          await usageService.toggleDataMode();
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              content: Text(
+                                usageService.isUsingRealData
+                                    ? 'Using real device data'
+                                    : 'Using sample data',
+                              ),
+                              duration: const Duration(seconds: 2),
+                            ),
+                          );
+                        },
                       );
                     },
                   ),
-                  _buildActionTile(
-                    context,
-                    'Reset All Data',
-                    'Clear all your usage statistics and preferences',
-                    Icons.delete_outline,
-                    colorScheme.error,
-                    () {
-                      // Show delete confirmation
-                      _showResetConfirmationDialog(context);
-                    },
-                  ),
-                  const SizedBox(height: 24),
-                ],
-              ),
+                ),
+              ]),
             ),
-            
-            // Data source section
-            SliverToBoxAdapter(
-              child: _buildSection(
-                context,
-                'Data Source',
-                [
-                  ListTile(
-                    title: const Text('Data Source'),
-                    subtitle: const Text('Toggle between real device data or sample data'),
-                    trailing: Consumer<AppUsageService>(
-                      builder: (context, usageService, child) {
-                        return Switch(
-                          value: usageService.isUsingRealData,
-                          onChanged: (value) async {
-                            await usageService.toggleDataMode();
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(
-                                content: Text(
-                                  usageService.isUsingRealData
-                                      ? 'Using real device data'
-                                      : 'Using sample data'
-                                ),
-                                duration: const Duration(seconds: 2),
-                              ),
-                            );
-                          },
-                        );
-                      },
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            
+
             // Debug options section
             SliverToBoxAdapter(
-              child: _buildSection(
-                context,
-                'Debug Options',
-                [
-                  _buildDebugOptions(),
-                ],
-              ),
+              child: _buildSection(context, 'Debug Options', [
+                _buildDebugOptions(),
+              ]),
             ),
           ],
         ),
       ),
     );
   }
-  
-  Widget _buildSection(BuildContext context, String title, List<Widget> children) {
+
+  Widget _buildSection(
+    BuildContext context,
+    String title,
+    List<Widget> children,
+  ) {
     final colorScheme = Theme.of(context).colorScheme;
-    
+
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
       child: Column(
@@ -381,26 +363,29 @@ class SettingsScreen extends StatelessWidget {
             ),
             elevation: 0,
             color: colorScheme.surfaceContainerHighest.withOpacity(0.3),
-            child: Column(
-              children: children,
-            ),
+            child: Column(children: children),
           ),
         ],
       ),
     );
   }
-  
-  Widget _buildProfileTile(BuildContext context, UserPreferencesService userPrefs) {
+
+  Widget _buildProfileTile(
+    BuildContext context,
+    UserPreferencesService userPrefs,
+  ) {
     final colorScheme = Theme.of(context).colorScheme;
     final user = userPrefs.currentUser;
-    
+
     return ListTile(
       contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
       leading: CircleAvatar(
         radius: 26,
         backgroundColor: colorScheme.primary,
         child: Text(
-          user?.name.isNotEmpty == true ? user!.name.substring(0, 1).toUpperCase() : '?',
+          user?.name.isNotEmpty == true
+              ? user!.name.substring(0, 1).toUpperCase()
+              : '?',
           style: const TextStyle(
             fontSize: 20,
             fontWeight: FontWeight.bold,
@@ -410,17 +395,11 @@ class SettingsScreen extends StatelessWidget {
       ),
       title: Text(
         user?.name.isNotEmpty == true ? user!.name : 'Set your name',
-        style: const TextStyle(
-          fontWeight: FontWeight.bold,
-          fontSize: 16,
-        ),
+        style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
       ),
       subtitle: Text(
         user?.email ?? 'user@example.com',
-        style: TextStyle(
-          fontSize: 14,
-          color: colorScheme.onSurfaceVariant,
-        ),
+        style: TextStyle(fontSize: 14, color: colorScheme.onSurfaceVariant),
       ),
       trailing: FilledButton.tonal(
         onPressed: () {
@@ -433,10 +412,13 @@ class SettingsScreen extends StatelessWidget {
       ),
     );
   }
-  
-  Widget _buildDailyGoalTile(BuildContext context, UserPreferencesService userPrefs) {
+
+  Widget _buildDailyGoalTile(
+    BuildContext context,
+    UserPreferencesService userPrefs,
+  ) {
     final colorScheme = Theme.of(context).colorScheme;
-    
+
     return ListTile(
       leading: CircleAvatar(
         backgroundColor: colorScheme.primaryContainer,
@@ -459,10 +441,13 @@ class SettingsScreen extends StatelessWidget {
       },
     );
   }
-  
-  Widget _buildPauseIntervalTile(BuildContext context, InterventionService interventionService) {
+
+  Widget _buildPauseIntervalTile(
+    BuildContext context,
+    InterventionService interventionService,
+  ) {
     final colorScheme = Theme.of(context).colorScheme;
-    
+
     return ListTile(
       leading: CircleAvatar(
         backgroundColor: colorScheme.primaryContainer,
@@ -485,17 +470,18 @@ class SettingsScreen extends StatelessWidget {
       },
     );
   }
-  
-  Widget _buildTimeoutTile(BuildContext context, UserPreferencesService userPrefs, OverlayTimeoutService overlayTimeoutService) {
+
+  Widget _buildTimeoutTile(
+    BuildContext context,
+    UserPreferencesService userPrefs,
+    OverlayTimeoutService overlayTimeoutService,
+  ) {
     final colorScheme = Theme.of(context).colorScheme;
-    
+
     return ListTile(
       leading: CircleAvatar(
         backgroundColor: colorScheme.primaryContainer,
-        child: Icon(
-          Icons.timer,
-          color: colorScheme.onPrimaryContainer,
-        ),
+        child: Icon(Icons.timer, color: colorScheme.onPrimaryContainer),
       ),
       title: const Text('App Timeout Duration'),
       subtitle: Text(
@@ -511,7 +497,7 @@ class SettingsScreen extends StatelessWidget {
       },
     );
   }
-  
+
   Widget _buildSwitchTile(
     BuildContext context,
     String title,
@@ -521,21 +507,16 @@ class SettingsScreen extends StatelessWidget {
     Function(bool) onChanged,
   ) {
     final colorScheme = Theme.of(context).colorScheme;
-    
+
     return ListTile(
       leading: CircleAvatar(
         backgroundColor: colorScheme.primaryContainer,
-        child: Icon(
-          icon,
-          color: colorScheme.onPrimaryContainer,
-        ),
+        child: Icon(icon, color: colorScheme.onPrimaryContainer),
       ),
       title: Text(title),
       subtitle: Text(
         subtitle,
-        style: TextStyle(
-          color: colorScheme.onSurfaceVariant,
-        ),
+        style: TextStyle(color: colorScheme.onSurfaceVariant),
       ),
       trailing: Switch(
         value: value,
@@ -544,7 +525,7 @@ class SettingsScreen extends StatelessWidget {
       ),
     );
   }
-  
+
   Widget _buildActionTile(
     BuildContext context,
     String title,
@@ -556,27 +537,25 @@ class SettingsScreen extends StatelessWidget {
     return ListTile(
       leading: CircleAvatar(
         backgroundColor: color.withOpacity(0.2),
-        child: Icon(
-          icon,
-          color: color,
-        ),
+        child: Icon(icon, color: color),
       ),
       title: Text(title),
       subtitle: Text(
         subtitle,
-        style: TextStyle(
-          color: Theme.of(context).colorScheme.onSurfaceVariant,
-        ),
+        style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant),
       ),
       onTap: onTap,
     );
   }
-  
-  void _showDailyGoalDialog(BuildContext context, UserPreferencesService userPrefs) {
+
+  void _showDailyGoalDialog(
+    BuildContext context,
+    UserPreferencesService userPrefs,
+  ) {
     final currentValue = userPrefs.dailyUsageGoalMinutes;
     final ValueNotifier<int> newValue = ValueNotifier(currentValue);
     final colorScheme = Theme.of(context).colorScheme;
-    
+
     showDialog(
       context: context,
       builder: (context) {
@@ -660,33 +639,34 @@ class SettingsScreen extends StatelessWidget {
       },
     );
   }
-  
+
   Widget _buildPresetButton(
-    BuildContext context, 
-    String label, 
-    int minutes, 
+    BuildContext context,
+    String label,
+    int minutes,
     ValueNotifier<int> newValue,
   ) {
     final colorScheme = Theme.of(context).colorScheme;
-    
+
     return OutlinedButton(
       onPressed: () {
         newValue.value = minutes;
       },
       style: OutlinedButton.styleFrom(
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       ),
       child: Text(label),
     );
   }
-  
-  void _showPauseIntervalDialog(BuildContext context, InterventionService interventionService) {
+
+  void _showPauseIntervalDialog(
+    BuildContext context,
+    InterventionService interventionService,
+  ) {
     final currentValue = interventionService.pauseIntervalMinutes;
     final ValueNotifier<int> newValue = ValueNotifier(currentValue);
     final colorScheme = Theme.of(context).colorScheme;
-    
+
     showDialog(
       context: context,
       builder: (context) {
@@ -770,12 +750,16 @@ class SettingsScreen extends StatelessWidget {
       },
     );
   }
-  
-  void _showTimeoutDialog(BuildContext context, UserPreferencesService userPrefs, OverlayTimeoutService overlayTimeoutService) {
+
+  void _showTimeoutDialog(
+    BuildContext context,
+    UserPreferencesService userPrefs,
+    OverlayTimeoutService overlayTimeoutService,
+  ) {
     final currentValue = userPrefs.appUsageTimeoutMinutes;
     final ValueNotifier<int> newValue = ValueNotifier(currentValue);
     final colorScheme = Theme.of(context).colorScheme;
-    
+
     showDialog(
       context: context,
       builder: (context) {
@@ -860,7 +844,7 @@ class SettingsScreen extends StatelessWidget {
       },
     );
   }
-  
+
   void _showResetConfirmationDialog(BuildContext context) {
     showDialog(
       context: context,
@@ -871,7 +855,10 @@ class SettingsScreen extends StatelessWidget {
           ),
           title: Row(
             children: [
-              Icon(Icons.warning_amber_rounded, color: Theme.of(context).colorScheme.error),
+              Icon(
+                Icons.warning_amber_rounded,
+                color: Theme.of(context).colorScheme.error,
+              ),
               const SizedBox(width: 12),
               const Text('Reset All Data'),
             ],
@@ -918,10 +905,10 @@ class SettingsScreen extends StatelessWidget {
       },
     );
   }
-  
+
   void _showAboutDialog(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
-    
+
     showDialog(
       context: context,
       builder: (context) {
@@ -947,16 +934,11 @@ class SettingsScreen extends StatelessWidget {
               const SizedBox(height: 24),
               const Text(
                 'ResetZone',
-                style: TextStyle(
-                  fontSize: 24,
-                  fontWeight: FontWeight.bold,
-                ),
+                style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
               ),
               Text(
                 'Version 1.0.0',
-                style: TextStyle(
-                  color: colorScheme.onSurfaceVariant,
-                ),
+                style: TextStyle(color: colorScheme.onSurfaceVariant),
               ),
               const SizedBox(height: 16),
               const Text(
@@ -967,18 +949,11 @@ class SettingsScreen extends StatelessWidget {
               RichText(
                 textAlign: TextAlign.center,
                 text: TextSpan(
-                  style: TextStyle(
-                    fontSize: 14,
-                    color: colorScheme.onSurface,
-                  ),
+                  style: TextStyle(fontSize: 14, color: colorScheme.onSurface),
                   children: [
                     const TextSpan(text: 'Made with '),
                     WidgetSpan(
-                      child: Icon(
-                        Icons.favorite,
-                        size: 16,
-                        color: Colors.red,
-                      ),
+                      child: Icon(Icons.favorite, size: 16, color: Colors.red),
                     ),
                     const TextSpan(text: ' by Team Backbenchers for COMP1100'),
                   ],
@@ -988,9 +963,7 @@ class SettingsScreen extends StatelessWidget {
               const Text(
                 'Noel, Idris, Jose, Junde & Junpei',
                 textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontWeight: FontWeight.w500,
-                ),
+                style: TextStyle(fontWeight: FontWeight.w500),
               ),
               const SizedBox(height: 16),
               Text(
@@ -1019,7 +992,7 @@ class SettingsScreen extends StatelessWidget {
     return Consumer<UserPreferencesService>(
       builder: (context, userPrefs, child) {
         final colorScheme = Theme.of(context).colorScheme;
-        
+
         return Column(
           children: [
             ListTile(
@@ -1040,11 +1013,12 @@ class SettingsScreen extends StatelessWidget {
                       // Show onboarding immediately without resetting state
                       await Navigator.of(context).push(
                         MaterialPageRoute(
-                          builder: (context) => OnboardingScreen(
-                            onComplete: () {
-                              Navigator.of(context).pop();
-                            },
-                          ),
+                          builder:
+                              (context) => OnboardingScreen(
+                                onComplete: () {
+                                  Navigator.of(context).pop();
+                                },
+                              ),
                         ),
                       );
                     },
@@ -1056,32 +1030,37 @@ class SettingsScreen extends StatelessWidget {
                       // Show confirmation dialog for full reset
                       final confirmed = await showDialog<bool>(
                         context: context,
-                        builder: (context) => AlertDialog(
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(24),
-                          ),
-                          title: const Text('Reset Onboarding'),
-                          content: const Text(
-                            'This will reset the onboarding state and you\'ll see the welcome screens again on the next app restart.',
-                          ),
-                          actions: [
-                            TextButton(
-                              onPressed: () => Navigator.of(context).pop(false),
-                              child: const Text('Cancel'),
+                        builder:
+                            (context) => AlertDialog(
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(24),
+                              ),
+                              title: const Text('Reset Onboarding'),
+                              content: const Text(
+                                'This will reset the onboarding state and you\'ll see the welcome screens again on the next app restart.',
+                              ),
+                              actions: [
+                                TextButton(
+                                  onPressed:
+                                      () => Navigator.of(context).pop(false),
+                                  child: const Text('Cancel'),
+                                ),
+                                FilledButton(
+                                  onPressed:
+                                      () => Navigator.of(context).pop(true),
+                                  child: const Text('Reset'),
+                                ),
+                              ],
                             ),
-                            FilledButton(
-                              onPressed: () => Navigator.of(context).pop(true),
-                              child: const Text('Reset'),
-                            ),
-                          ],
-                        ),
                       );
-                      
+
                       if (confirmed == true) {
                         await userPrefs.resetOnboarding();
                         ScaffoldMessenger.of(context).showSnackBar(
                           const SnackBar(
-                            content: Text('Onboarding reset! Restart the app to see the welcome screens.'),
+                            content: Text(
+                              'Onboarding reset! Restart the app to see the welcome screens.',
+                            ),
                             behavior: SnackBarBehavior.floating,
                           ),
                         );
@@ -1102,10 +1081,14 @@ class SettingsScreen extends StatelessWidget {
               ),
               title: const Text('First Launch Status'),
               subtitle: Text(
-                userPrefs.isFirstLaunch ? 'First launch: YES' : 'First launch: NO',
+                userPrefs.isFirstLaunch
+                    ? 'First launch: YES'
+                    : 'First launch: NO',
               ),
               trailing: Text(
-                userPrefs.currentUser?.name.isEmpty ?? true ? 'No name' : 'Has name',
+                userPrefs.currentUser?.name.isEmpty ?? true
+                    ? 'No name'
+                    : 'Has name',
                 style: TextStyle(
                   color: colorScheme.onSurfaceVariant,
                   fontSize: 12,
@@ -1117,4 +1100,4 @@ class SettingsScreen extends StatelessWidget {
       },
     );
   }
-} 
+}
