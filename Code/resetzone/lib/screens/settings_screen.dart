@@ -5,6 +5,7 @@ import '../services/intervention_service.dart';
 import '../services/app_usage_service.dart';
 import '../services/overlay_timeout_service.dart';
 import '../screens/profile_edit_screen.dart';
+import '../screens/onboarding_screen.dart';
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
@@ -115,6 +116,89 @@ class SettingsScreen extends StatelessWidget {
                     Icons.leaderboard,
                     userPrefs.enableLeaderboards,
                     (value) => userPrefs.setEnableLeaderboards(value),
+                  ),
+                ],
+              ),
+            ),
+            
+            // Research Testing section
+            SliverToBoxAdapter(
+              child: _buildSection(
+                context,
+                'Research Testing',
+                [
+                  _buildActionTile(
+                    context,
+                    'Show Onboarding',
+                    'Instantly view the welcome screens for testing',
+                    Icons.play_circle_outline,
+                    colorScheme.tertiary,
+                    () async {
+                      await Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (context) => OnboardingScreen(
+                            onComplete: () {
+                              Navigator.of(context).pop();
+                            },
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                  _buildActionTile(
+                    context,
+                    'Reset Onboarding State',
+                    'Reset app state to show onboarding on next launch',
+                    Icons.refresh,
+                    colorScheme.secondary,
+                    () async {
+                      final confirmed = await showDialog<bool>(
+                        context: context,
+                        builder: (context) => AlertDialog(
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(24),
+                          ),
+                          title: const Text('Reset Onboarding State'),
+                          content: const Text(
+                            'This will reset the app to first-launch state. You\'ll see the onboarding on next app restart.',
+                          ),
+                          actions: [
+                            TextButton(
+                              onPressed: () => Navigator.of(context).pop(false),
+                              child: const Text('Cancel'),
+                            ),
+                            FilledButton(
+                              onPressed: () => Navigator.of(context).pop(true),
+                              child: const Text('Reset'),
+                            ),
+                          ],
+                        ),
+                      );
+                      
+                      if (confirmed == true) {
+                        await userPrefs.resetOnboarding();
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: const Text('Onboarding state reset! Restart the app to see welcome screens.'),
+                            behavior: SnackBarBehavior.floating,
+                            action: SnackBarAction(
+                              label: 'Show Now',
+                              onPressed: () async {
+                                await Navigator.of(context).push(
+                                  MaterialPageRoute(
+                                    builder: (context) => OnboardingScreen(
+                                      onComplete: () {
+                                        Navigator.of(context).pop();
+                                      },
+                                    ),
+                                  ),
+                                );
+                              },
+                            ),
+                          ),
+                        );
+                      }
+                    },
                   ),
                 ],
               ),
@@ -948,43 +1032,64 @@ class SettingsScreen extends StatelessWidget {
               ),
               title: const Text('Reset Onboarding'),
               subtitle: const Text('Test the onboarding flow again'),
-              trailing: FilledButton.tonal(
-                onPressed: () async {
-                  // Show confirmation dialog
-                  final confirmed = await showDialog<bool>(
-                    context: context,
-                    builder: (context) => AlertDialog(
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(24),
-                      ),
-                      title: const Text('Reset Onboarding'),
-                      content: const Text(
-                        'This will reset the onboarding state and you\'ll see the welcome screens again on the next app restart.',
-                      ),
-                      actions: [
-                        TextButton(
-                          onPressed: () => Navigator.of(context).pop(false),
-                          child: const Text('Cancel'),
+              trailing: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  FilledButton.tonal(
+                    onPressed: () async {
+                      // Show onboarding immediately without resetting state
+                      await Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (context) => OnboardingScreen(
+                            onComplete: () {
+                              Navigator.of(context).pop();
+                            },
+                          ),
                         ),
-                        FilledButton(
-                          onPressed: () => Navigator.of(context).pop(true),
-                          child: const Text('Reset'),
+                      );
+                    },
+                    child: const Text('Show Now'),
+                  ),
+                  const SizedBox(width: 8),
+                  FilledButton(
+                    onPressed: () async {
+                      // Show confirmation dialog for full reset
+                      final confirmed = await showDialog<bool>(
+                        context: context,
+                        builder: (context) => AlertDialog(
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(24),
+                          ),
+                          title: const Text('Reset Onboarding'),
+                          content: const Text(
+                            'This will reset the onboarding state and you\'ll see the welcome screens again on the next app restart.',
+                          ),
+                          actions: [
+                            TextButton(
+                              onPressed: () => Navigator.of(context).pop(false),
+                              child: const Text('Cancel'),
+                            ),
+                            FilledButton(
+                              onPressed: () => Navigator.of(context).pop(true),
+                              child: const Text('Reset'),
+                            ),
+                          ],
                         ),
-                      ],
-                    ),
-                  );
-                  
-                  if (confirmed == true) {
-                    await userPrefs.resetOnboarding();
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content: Text('Onboarding reset! Restart the app to see the welcome screens.'),
-                        behavior: SnackBarBehavior.floating,
-                      ),
-                    );
-                  }
-                },
-                child: const Text('Reset'),
+                      );
+                      
+                      if (confirmed == true) {
+                        await userPrefs.resetOnboarding();
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                            content: Text('Onboarding reset! Restart the app to see the welcome screens.'),
+                            behavior: SnackBarBehavior.floating,
+                          ),
+                        );
+                      }
+                    },
+                    child: const Text('Reset'),
+                  ),
+                ],
               ),
             ),
             ListTile(

@@ -438,18 +438,20 @@ class _HobbyScreenState extends State<HobbyScreen> {
               setState(() {
                 _selectedInterests = popularInterests;
               });
-              
+
               // Update the service and wait for it to complete
               await Provider.of<UserPreferencesService>(
                 context,
                 listen: false,
               ).updateSelectedInterests(popularInterests);
-              
+
               // Show feedback to user
               if (mounted) {
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(
-                    content: Text('Popular interests selected! Check your personalized activities below.'),
+                    content: Text(
+                      'Popular interests selected! Check your personalized activities below.',
+                    ),
                     behavior: SnackBarBehavior.floating,
                     action: SnackBarAction(
                       label: 'View',

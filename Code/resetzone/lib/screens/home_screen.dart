@@ -176,7 +176,7 @@ class _HomeScreenState extends State<HomeScreen> {
                             );
                             overlayTimeoutService.showOverlay(context);
                           },
-                          tooltip: '测试超时提示',
+                          tooltip: 'Test timeout notification',
                         ),
                       ],
                     ),
