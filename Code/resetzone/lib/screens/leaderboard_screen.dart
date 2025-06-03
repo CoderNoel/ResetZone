@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import '../services/leaderboard_service.dart';
 import '../widgets/leaderboard_entry_card.dart';
 import '../models/leaderboard.dart';
+import '../utils/responsive_utils.dart';
 
 class LeaderboardScreen extends StatefulWidget {
   const LeaderboardScreen({super.key});
@@ -103,6 +104,9 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
 
   Widget _buildGroupCard(LeaderboardGroup group, bool isSelected) {
     final colorScheme = Theme.of(context).colorScheme;
+    final screenWidth = MediaQuery.of(context).size.width;
+    final cardWidth = screenWidth < 360 ? 180.0 : (screenWidth < 400 ? 200.0 : 220.0);
+    
     return GestureDetector(
       onTap: () {
         setState(() {
@@ -116,8 +120,12 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
         });
       },
       child: Container(
-        width: 220, // Increased width to prevent text overflow
-        margin: const EdgeInsets.only(right: 16),
+        width: cardWidth,
+        margin: EdgeInsets.only(right: screenWidth < 360 ? 12.0 : 16.0),
+        constraints: BoxConstraints(
+          maxHeight: 180.0,
+          minHeight: 140.0,
+        ),
         decoration: BoxDecoration(
           color: isSelected ? colorScheme.primaryContainer : colorScheme.surface,
           borderRadius: BorderRadius.circular(20),
@@ -142,7 +150,7 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
                 ],
         ),
         child: Padding(
-          padding: const EdgeInsets.all(16), // Reduced padding to prevent overflow
+          padding: EdgeInsets.all(screenWidth < 360 ? 12.0 : 16.0),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
@@ -150,11 +158,11 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
               Row(
                 children: [
                   Container(
-                    padding: const EdgeInsets.all(10), // Slightly larger padding
+                    padding: EdgeInsets.all(screenWidth < 360 ? 8.0 : 10.0),
                     decoration: BoxDecoration(
                       color: isSelected
                           ? colorScheme.primary
-                          : colorScheme.surfaceVariant,
+                          : colorScheme.surfaceContainerHighest,
                       shape: BoxShape.circle,
                       boxShadow: isSelected ? [
                         BoxShadow(
@@ -166,18 +174,18 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
                     ),
                     child: Icon(
                       Icons.group,
-                      color: isSelected ? Colors.white : colorScheme.onSurfaceVariant, // Ensure icon is always visible
-                      size: 20,
+                      color: isSelected ? Colors.white : colorScheme.onSurfaceVariant,
+                      size: screenWidth < 360 ? 16.0 : 20.0,
                     ),
                   ),
-                  const SizedBox(width: 12),
+                  SizedBox(width: screenWidth < 360 ? 8.0 : 12.0),
                   Expanded(
                     child: Text(
                       group.name,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                        fontWeight: FontWeight.w700, // Bolder text
-                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
+                        fontSize: screenWidth < 360 ? 14.0 : 16.0,
                         color: isSelected ? colorScheme.onPrimaryContainer : colorScheme.onSurface,
                       ),
                       maxLines: 1,
@@ -185,21 +193,25 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
                   ),
                 ],
               ),
-              const SizedBox(height: 12), // Reduced spacing to prevent overflow
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                decoration: BoxDecoration(
-                  color: isSelected 
-                      ? colorScheme.primary.withOpacity(0.1)
-                      : colorScheme.surfaceVariant.withOpacity(0.5),
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: IntrinsicHeight(
+              SizedBox(height: screenWidth < 360 ? 8.0 : 12.0),
+              Flexible(
+                child: Container(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: screenWidth < 360 ? 8.0 : 12.0,
+                    vertical: screenWidth < 360 ? 4.0 : 6.0,
+                  ),
+                  decoration: BoxDecoration(
+                    color: isSelected 
+                        ? colorScheme.primary.withOpacity(0.1)
+                        : colorScheme.surfaceContainerHighest.withOpacity(0.5),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
                   child: Row(
+                    mainAxisSize: MainAxisSize.min,
                     children: [
                       Icon(
                         Icons.people_outline,
-                        size: 14,
+                        size: screenWidth < 360 ? 12.0 : 14.0,
                         color: isSelected ? colorScheme.primary : colorScheme.onSurfaceVariant,
                       ),
                       const SizedBox(width: 4),
@@ -207,17 +219,18 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
                         child: Text(
                           '${group.memberIds.length}',
                           style: TextStyle(
-                            fontSize: 12,
+                            fontSize: screenWidth < 360 ? 10.0 : 12.0,
                             fontWeight: FontWeight.w500,
                             color: isSelected ? colorScheme.primary : colorScheme.onSurfaceVariant,
                           ),
                           overflow: TextOverflow.ellipsis,
+                          maxLines: 1,
                         ),
                       ),
-                      const SizedBox(width: 8),
+                      SizedBox(width: screenWidth < 360 ? 6.0 : 8.0),
                       Icon(
                         group.isPublic ? Icons.public : Icons.lock_outlined,
-                        size: 14,
+                        size: screenWidth < 360 ? 12.0 : 14.0,
                         color: isSelected ? colorScheme.primary : colorScheme.onSurfaceVariant,
                       ),
                       const SizedBox(width: 4),
@@ -225,21 +238,25 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
                         child: Text(
                           group.isPublic ? 'Public' : 'Private',
                           style: TextStyle(
-                            fontSize: 12,
+                            fontSize: screenWidth < 360 ? 10.0 : 12.0,
                             fontWeight: FontWeight.w500,
                             color: isSelected ? colorScheme.primary : colorScheme.onSurfaceVariant,
                           ),
                           overflow: TextOverflow.ellipsis,
+                          maxLines: 1,
                         ),
                       ),
                     ],
                   ),
                 ),
               ),
-               if (isSelected) const SizedBox(height: 8),
+               if (isSelected) SizedBox(height: screenWidth < 360 ? 6.0 : 8.0),
                if (isSelected)
                  Container(
-                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                   padding: EdgeInsets.symmetric(
+                     horizontal: screenWidth < 360 ? 6.0 : 8.0,
+                     vertical: screenWidth < 360 ? 3.0 : 4.0,
+                   ),
                    decoration: BoxDecoration(
                      color: colorScheme.primary,
                      borderRadius: BorderRadius.circular(8),
@@ -247,21 +264,21 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
                    child: Text(
                      'ACTIVE',
                      style: TextStyle(
-                       fontSize: 10,
+                       fontSize: screenWidth < 360 ? 9.0 : 10.0,
                        fontWeight: FontWeight.w700,
                        color: Colors.white,
                        letterSpacing: 0.5,
                      ),
                    ),
                  ),
-               if (isSelected && group.creatorId != 'defaultUser') const SizedBox(height: 6),
+               if (isSelected && group.creatorId != 'defaultUser') SizedBox(height: screenWidth < 360 ? 4.0 : 6.0),
                if (isSelected && group.creatorId != 'defaultUser')
                  GestureDetector(
                    onTap: () => _showLeaveGroupDialog(context, group),
                    child: Text(
                      'Leave Group',
                      style: TextStyle(
-                       fontSize: 12,
+                       fontSize: screenWidth < 360 ? 10.0 : 12.0,
                        color: colorScheme.error,
                        fontWeight: FontWeight.w600,
                      ),
@@ -337,7 +354,7 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(20),
         ),
-        color: colorScheme.surfaceVariant.withOpacity(0.3),
+        color: colorScheme.surfaceContainerHighest.withOpacity(0.3),
         child: Padding(
           padding: const EdgeInsets.all(16.0),
           child: Row(
@@ -404,7 +421,7 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
             Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: colorScheme.surfaceVariant.withOpacity(0.3),
+                color: colorScheme.surfaceContainerHighest.withOpacity(0.3),
                 shape: BoxShape.circle,
               ),
               child: Icon(
@@ -450,27 +467,32 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
       worstPerformer = sortedEntries.last;
     }
 
-    // Use ListView.builder directly for scrolling, with shrinkWrap and no physics
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
+    // Use CustomScrollView for proper space management
+    return CustomScrollView(
+      slivers: [
+        // Highlights section
         if (bestPerformer != null && worstPerformer != null)
-          _buildHighlightedPerformers(bestPerformer, worstPerformer),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 12.0),
-          child: Text(
-            'Leaderboard',
-            style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                  fontWeight: FontWeight.bold,
-                ),
+          SliverToBoxAdapter(
+            child: _buildHighlightedPerformers(bestPerformer, worstPerformer),
+          ),
+        
+        // Leaderboard header
+        SliverToBoxAdapter(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 12.0),
+            child: Text(
+              'Leaderboard',
+              style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                    fontWeight: FontWeight.bold,
+                  ),
+            ),
           ),
         ),
-        // Expanded ensures the ListView fills available space and prevents bottom overflow
-        Expanded(
-          child: ListView.builder(
-            itemCount: sortedEntries.length,
-            padding: const EdgeInsets.only(bottom: 88),
-            itemBuilder: (context, index) {
+        
+        // Leaderboard entries
+        SliverList(
+          delegate: SliverChildBuilderDelegate(
+            (context, index) {
               final entry = sortedEntries[index];
               final isCurrentUser = entry.userId == 'defaultUser';
               final updatedEntry = LeaderboardEntry(
@@ -488,7 +510,13 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
                 onTap: () => _showUserDetailsBottomSheet(context, updatedEntry),
               );
             },
+            childCount: sortedEntries.length,
           ),
+        ),
+        
+        // Bottom padding to account for floating action button
+        SliverToBoxAdapter(
+          child: SizedBox(height: 88),
         ),
       ],
     );
@@ -519,7 +547,7 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
                 children: [
                   CircleAvatar(
                     radius: 30,
-                    backgroundColor: colorScheme.surfaceVariant,
+                    backgroundColor: colorScheme.surfaceContainerHighest,
                     child: Icon(
                       Icons.person,
                       color: colorScheme.primary,
@@ -873,10 +901,10 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
                 const SizedBox(height: 8),
                 TextButton(
                   onPressed: () => Navigator.pop(context),
-                  child: const Text('Cancel'),
                   style: TextButton.styleFrom(
                     minimumSize: const Size(double.infinity, 45),
                   ),
+                  child: const Text('Cancel'),
                 ),
               ],
             ),
@@ -1013,18 +1041,17 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
   }) {
     final colorScheme = Theme.of(context).colorScheme;
     
-    // Improved color scheme for better visibility
+    // Simplified and more reliable color scheme
     final primaryColor = isPositive 
-        ? const Color(0xFF2E7D32) // Darker green for better contrast
-        : colorScheme.error;
+        ? Colors.green // Simple green
+        : Colors.red; // Simple red
     
     final bgColor = isPositive
-        ? const Color(0xFFE8F5E8) // Light green with better contrast
-        : colorScheme.errorContainer.withOpacity(0.2);
+        ? Colors.green.withOpacity(0.1) // Light green background
+        : Colors.red.withOpacity(0.1); // Light red background
     
-    final textColor = isPositive 
-        ? const Color(0xFF1B5E20) // Dark green for text
-        : colorScheme.onErrorContainer;
+    // Use high contrast colors for text - always dark for readability
+    final textColor = Colors.black87;
 
     return GestureDetector(
       onTap: onTap,
@@ -1033,50 +1060,32 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
           color: bgColor,
           borderRadius: BorderRadius.circular(16),
           border: Border.all(
-            color: primaryColor.withOpacity(0.2),
+            color: primaryColor.withOpacity(0.3),
             width: 1,
           ),
-          boxShadow: [
-            BoxShadow(
-              color: primaryColor.withOpacity(0.1),
-              blurRadius: 8,
-              offset: const Offset(0, 2),
-            ),
-          ],
         ),
-        padding: const EdgeInsets.all(18), // Increased padding
+        padding: const EdgeInsets.all(16),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             Container(
-              padding: const EdgeInsets.all(12), // Larger icon container
+              padding: const EdgeInsets.all(8),
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: primaryColor.withOpacity(0.2),
                 shape: BoxShape.circle,
-                border: Border.all(
-                  color: primaryColor.withOpacity(0.2),
-                  width: 2,
-                ),
-                boxShadow: [
-                  BoxShadow(
-                    color: primaryColor.withOpacity(0.3),
-                    blurRadius: 12,
-                    offset: const Offset(0, 3),
-                  ),
-                ],
               ),
               child: Icon(
                 icon,
                 color: primaryColor,
-                size: 28, // Larger icon
+                size: 24,
               ),
             ),
-            const SizedBox(height: 14),
+            const SizedBox(height: 12),
             Text(
               name,
               style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w700, // Bolder text
-                    color: textColor,
+                    fontWeight: FontWeight.bold,
+                    color: textColor, // Always black for visibility
                   ),
               textAlign: TextAlign.center,
               overflow: TextOverflow.ellipsis,
@@ -1084,34 +1093,30 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
             ),
             const SizedBox(height: 8),
             Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
               decoration: BoxDecoration(
-                color: primaryColor.withOpacity(0.15),
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(
-                  color: primaryColor.withOpacity(0.3),
-                  width: 1,
-                ),
+                color: primaryColor.withOpacity(0.2),
+                borderRadius: BorderRadius.circular(8),
               ),
               child: Text(
                 label,
                 style: Theme.of(context).textTheme.bodySmall?.copyWith(
                       color: primaryColor,
-                      fontWeight: FontWeight.w600, // Bolder label
-                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                      fontSize: 11,
                     ),
                 textAlign: TextAlign.center,
                 overflow: TextOverflow.ellipsis,
                 maxLines: 1,
               ),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 8),
             Text(
               value,
               style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                    fontWeight: FontWeight.w800, // Extra bold for numbers
+                    fontWeight: FontWeight.bold,
                     color: primaryColor,
-                    fontSize: 24, // Larger font size
+                    fontSize: 20,
                   ),
               textAlign: TextAlign.center,
               overflow: TextOverflow.ellipsis,

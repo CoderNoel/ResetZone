@@ -167,16 +167,31 @@ class _HomeScreenState extends State<HomeScreen> {
                           style: theme.textTheme.bodyMedium,
                         ),
                         const Spacer(),
-                        IconButton(
-                          icon: const Icon(Icons.timer),
-                          onPressed: () {
-                            final overlayTimeoutService = Provider.of<OverlayTimeoutService>(
-                              context, 
-                              listen: false
+                        // Real Data Setup Button
+                        Consumer<AppUsageService>(
+                          builder: (context, appUsageService, child) {
+                            if (!appUsageService.isUsingRealData) {
+                              return IconButton(
+                                icon: Icon(
+                                  Icons.sensors,
+                                  color: theme.colorScheme.primary,
+                                ),
+                                onPressed: () => _showRealDataSetup(context, appUsageService),
+                                tooltip: 'Enable real data tracking',
+                              );
+                            }
+                            return IconButton(
+                              icon: const Icon(Icons.timer),
+                              onPressed: () {
+                                final overlayTimeoutService = Provider.of<OverlayTimeoutService>(
+                                  context, 
+                                  listen: false
+                                );
+                                overlayTimeoutService.showOverlay(context);
+                              },
+                              tooltip: 'Test timeout notification',
                             );
-                            overlayTimeoutService.showOverlay(context);
                           },
-                          tooltip: 'Test timeout notification',
                         ),
                       ],
                     ),
@@ -656,10 +671,14 @@ class _HomeScreenState extends State<HomeScreen> {
                     size: 16,
                   ),
                   const SizedBox(width: 8),
-                  Text(
-                    title,
-                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  Flexible(
+                    child: Text(
+                      title,
+                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      ),
+                      overflow: TextOverflow.ellipsis,
+                      maxLines: 1,
                     ),
                   ),
                 ],
@@ -671,6 +690,8 @@ class _HomeScreenState extends State<HomeScreen> {
                   fontWeight: FontWeight.bold,
                   color: color,
                 ),
+                overflow: TextOverflow.ellipsis,
+                maxLines: 1,
               ),
             ],
           ),
@@ -782,5 +803,111 @@ class _HomeScreenState extends State<HomeScreen> {
     if (score >= 60) return Colors.orange.shade400;
     if (score >= 40) return Colors.orange.shade600;
     return Colors.red.shade400;
+  }
+
+  void _showRealDataSetup(BuildContext context, AppUsageService appUsageService) {
+    showDialog(
+      context: context,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          title: Row(
+            children: [
+              Icon(
+                Icons.sensors,
+                color: Theme.of(context).colorScheme.primary,
+              ),
+              const SizedBox(width: 8),
+              const Text('Enable Real Data Tracking'),
+            ],
+          ),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'ResetZone can track your actual screen time from your Samsung S25 Ultra!',
+                style: Theme.of(context).textTheme.bodyLarge,
+              ),
+              const SizedBox(height: 12),
+              const Text(
+                'Steps to enable:',
+                style: TextStyle(fontWeight: FontWeight.bold),
+              ),
+              const SizedBox(height: 8),
+              const Text('1. Tap "Grant Permission" below'),
+              const Text('2. Find and tap "ResetZone" in the list'),
+              const Text('3. Toggle "Allow usage access" ON'),
+              const Text('4. Return to ResetZone'),
+              const SizedBox(height: 12),
+              Container(
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: Theme.of(context).colorScheme.primaryContainer.withOpacity(0.3),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Row(
+                  children: [
+                    Icon(
+                      Icons.info_outline,
+                      color: Theme.of(context).colorScheme.primary,
+                      size: 20,
+                    ),
+                    const SizedBox(width: 8),
+                    const Expanded(
+                      child: Text(
+                        'This allows ResetZone to show your real app usage data instead of sample data.',
+                        style: TextStyle(fontSize: 12),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(),
+              child: const Text('Cancel'),
+            ),
+            FilledButton(
+              onPressed: () async {
+                Navigator.of(context).pop();
+                
+                // Show a snackbar with instructions
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(
+                    content: Text('Opening Usage Access Settings...'),
+                    duration: Duration(seconds: 3),
+                  ),
+                );
+                
+                // Toggle to real data mode (this will trigger permission request)
+                await appUsageService.toggleDataMode();
+                
+                // Show confirmation after a delay
+                Future.delayed(const Duration(seconds: 5), () {
+                  if (context.mounted) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text(
+                          appUsageService.isUsingRealData 
+                            ? '✅ Real data tracking enabled!' 
+                            : 'Please enable permission in Settings for real data',
+                        ),
+                        backgroundColor: appUsageService.isUsingRealData 
+                          ? Colors.green 
+                          : Colors.orange,
+                        duration: const Duration(seconds: 4),
+                      ),
+                    );
+                  }
+                });
+              },
+              child: const Text('Grant Permission'),
+            ),
+          ],
+        );
+      },
+    );
   }
 } 
