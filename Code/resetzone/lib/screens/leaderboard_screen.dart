@@ -83,14 +83,17 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
                 ),
               ),
             SliverToBoxAdapter(child: const SizedBox(height: 8)),
-            SliverFillRemaining(
-              hasScrollBody: true,
-              child: _isLoading
-                  ? _buildLoadingState()
-                  : _selectedGroupId.isNotEmpty
-                      ? _buildLeaderboardEntries(_selectedGroupId)
-                      : const Center(child: Text('Select a group to view leaderboard')),
-            ),
+            // Flatten the leaderboard content directly into main CustomScrollView
+            if (_isLoading)
+              SliverFillRemaining(
+                child: _buildLoadingState(),
+              )
+            else if (_selectedGroupId.isNotEmpty)
+              ..._buildLeaderboardSlivers(_selectedGroupId)
+            else
+              SliverFillRemaining(
+                child: const Center(child: Text('Select a group to view leaderboard')),
+              ),
           ],
         ),
       ),
@@ -408,53 +411,58 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
     );
   }
 
-  Widget _buildLeaderboardEntries(String groupId) {
+  // New method that returns a list of slivers instead of a CustomScrollView
+  List<Widget> _buildLeaderboardSlivers(String groupId) {
     final leaderboardService = Provider.of<LeaderboardService>(context);
     final entries = leaderboardService.getEntriesForGroup(groupId);
     final colorScheme = Theme.of(context).colorScheme;
 
     if (entries.isEmpty) {
-      return Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Container(
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: colorScheme.surfaceContainerHighest.withOpacity(0.3),
-                shape: BoxShape.circle,
-              ),
-              child: Icon(
-                Icons.emoji_events_outlined,
-                size: 48,
-                color: colorScheme.primary,
-              ),
+      return [
+        SliverFillRemaining(
+          child: Center(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: colorScheme.surfaceContainerHighest.withOpacity(0.3),
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(
+                    Icons.emoji_events_outlined,
+                    size: 48,
+                    color: colorScheme.primary,
+                  ),
+                ),
+                const SizedBox(height: 24),
+                Text(
+                  'No entries in this leaderboard yet',
+                  style: Theme.of(context).textTheme.titleMedium,
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 8),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 32.0),
+                  child: Text(
+                    'Invite friends to join this group and start competing',
+                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                          color: colorScheme.onSurfaceVariant,
+                        ),
+                    textAlign: TextAlign.center,
+                  ),
+                ),
+                const SizedBox(height: 24),
+                FilledButton(
+                  onPressed: () => _showInviteFriendsDialog(context),
+                  child: const Text('Invite Friends'),
+                ),
+              ],
             ),
-            const SizedBox(height: 24),
-            Text(
-              'No entries in this leaderboard yet',
-              style: Theme.of(context).textTheme.titleMedium,
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: 8),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 32.0),
-              child: Text(
-                'Invite friends to join this group and start competing',
-                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      color: colorScheme.onSurfaceVariant,
-                    ),
-                textAlign: TextAlign.center,
-              ),
-            ),
-            const SizedBox(height: 24),
-            FilledButton(
-              onPressed: () => _showInviteFriendsDialog(context),
-              child: const Text('Invite Friends'),
-            ),
-          ],
+          ),
         ),
-      );
+      ];
     }
 
     // Find best and worst performers
@@ -467,59 +475,67 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
       worstPerformer = sortedEntries.last;
     }
 
-    // Use CustomScrollView for proper space management
-    return CustomScrollView(
-      slivers: [
-        // Highlights section
-        if (bestPerformer != null && worstPerformer != null)
-          SliverToBoxAdapter(
-            child: _buildHighlightedPerformers(bestPerformer, worstPerformer),
-          ),
-        
-        // Leaderboard header
+    List<Widget> slivers = [];
+
+    // Highlights section
+    if (bestPerformer != null && worstPerformer != null) {
+      slivers.add(
         SliverToBoxAdapter(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 12.0),
-            child: Text(
-              'Leaderboard',
-              style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                    fontWeight: FontWeight.bold,
-                  ),
-            ),
+          child: _buildHighlightedPerformers(bestPerformer, worstPerformer),
+        ),
+      );
+    }
+    
+    // Leaderboard header
+    slivers.add(
+      SliverToBoxAdapter(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 12.0),
+          child: Text(
+            'Leaderboard',
+            style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                  fontWeight: FontWeight.bold,
+                ),
           ),
         ),
-        
-        // Leaderboard entries
-        SliverList(
-          delegate: SliverChildBuilderDelegate(
-            (context, index) {
-              final entry = sortedEntries[index];
-              final isCurrentUser = entry.userId == 'defaultUser';
-              final updatedEntry = LeaderboardEntry(
-                userId: entry.userId,
-                userName: entry.userName,
-                userAvatarUrl: entry.userAvatarUrl,
-                totalUsageMinutes: entry.totalUsageMinutes,
-                rank: index + 1,
-                dailyGoalMinutes: entry.dailyGoalMinutes,
-                consecutiveDaysOnTrack: entry.consecutiveDaysOnTrack,
-              );
-              return LeaderboardEntryCard(
-                entry: updatedEntry,
-                isCurrentUser: isCurrentUser,
-                onTap: () => _showUserDetailsBottomSheet(context, updatedEntry),
-              );
-            },
-            childCount: sortedEntries.length,
-          ),
-        ),
-        
-        // Bottom padding to account for floating action button
-        SliverToBoxAdapter(
-          child: SizedBox(height: 88),
-        ),
-      ],
+      ),
     );
+    
+    // Leaderboard entries
+    slivers.add(
+      SliverList(
+        delegate: SliverChildBuilderDelegate(
+          (context, index) {
+            final entry = sortedEntries[index];
+            final isCurrentUser = entry.userId == 'defaultUser';
+            final updatedEntry = LeaderboardEntry(
+              userId: entry.userId,
+              userName: entry.userName,
+              userAvatarUrl: entry.userAvatarUrl,
+              totalUsageMinutes: entry.totalUsageMinutes,
+              rank: index + 1,
+              dailyGoalMinutes: entry.dailyGoalMinutes,
+              consecutiveDaysOnTrack: entry.consecutiveDaysOnTrack,
+            );
+            return LeaderboardEntryCard(
+              entry: updatedEntry,
+              isCurrentUser: isCurrentUser,
+              onTap: () => _showUserDetailsBottomSheet(context, updatedEntry),
+            );
+          },
+          childCount: sortedEntries.length,
+        ),
+      ),
+    );
+    
+    // Bottom padding to account for floating action button
+    slivers.add(
+      SliverToBoxAdapter(
+        child: SizedBox(height: 88),
+      ),
+    );
+
+    return slivers;
   }
 
   Widget _buildLoadingState() {
