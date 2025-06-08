@@ -1,0 +1,131 @@
+# Transcript: ResetZone Test Run – User4 (Idris)
+
+- **00:00:02 | Speaker 1:** Hello, my name is Idris. I’m from Team Backbenchers for the course COM 1100 and we’ve created our minimum viable product (MVP)—an app called ResetZone. We need users to test our MVP.  
+- **00:00:22 | Speaker 1:** If you have any comments, suggestions, or feedback… not sure.  
+- **00:00:27 | Speaker 1:** Would you be willing to do so?  
+- **00:00:28 | Speaker 2:** OK. So is this the… no?  
+- **00:00:32 | Speaker 2:** No, this is more of the welcome/tutorial screen. “Mindful Digital Wellness”—so is it like a reminders app?  
+- **00:00:35 | Speaker 1:** Ah.  
+- **00:00:46 | Speaker 2:** Something like that?  
+- **00:00:47 | Speaker 1:** Sort of, but better.  
+- **00:00:49 | Speaker 2:** Nice.  
+- **00:00:51 | Speaker 2:** Friendly continuity… oh, so you have little icons for friends/classmates.  
+- **00:00:55 | Speaker 1:** Yeah.  
+- **00:00:55 | Speaker 1:** You can compete with any individuals you select—friends or even family. You have the freedom to tailor it.  
+- **00:01:02 | Speaker 2:** I see.  
+- **00:01:06 | Speaker 2:** Yourself… all right, let’s go.  
+- **00:01:10 | Speaker 2:** So I need to input my name, right?  
+- **00:01:11 | Speaker 2:** My name—yeah.  
+- **00:01:13 | Speaker 2:** Let’s see.  
+- **00:01:17 | Speaker 1:** “Get started”—once signed up, it will say “Welcome back, Mujahid.”  
+- **00:01:24 | Speaker 2:** So this is…  
+- **00:01:25 | Speaker 1:** The dashboard/main screen. Any questions or confusion?  
+- **00:01:36 | Speaker 2:** This tracks all your app usage.  
+- **00:01:44 | Speaker 1:** Yes—each app shows the duration you’ve used it today.  
+- **00:01:45 | Speaker 2:** Thank you.  
+- **00:01:47 | Speaker 1:** That duration is displayed here.  
+- **00:01:51 | Speaker 2:** How did you code this? What software are you using?  
+- **00:01:54 | Speaker 1:** We used Flutter.  
+- **00:02:00 | Speaker 2:** So… usage stats.  
+- **00:02:02 | Speaker 2:** Usage stats.  
+- **00:02:04 | Speaker 1:** This is the daily statistics. Let’s say you used Notion for one hour—“#1” is your top app.  
+- **00:02:08 | Speaker 2:** Uh-huh.  
+- **00:02:13 | Speaker 2:** I am…  
+- **00:02:18 | Speaker 2:** …only listing the top three.  
+- **00:02:21 | Speaker 1:** Top three. If you want more, we could add a setting for that.  
+- **00:02:28 | Speaker 2:** I see.  
+- **00:02:29 | Speaker 1:** You can switch to weekly data…  
+- **00:02:33 | Speaker 1:** …or monthly data. Click here to toggle.  
+- **00:02:34 | Speaker 2:** For someone…  
+- **00:02:39 | Speaker 2:** Oh.  
+- **00:02:41 | Speaker 1:** We do this so users can compare—am I doing better or worse than last week?  
+- **00:02:48 | Speaker 2:** I see—to track progress.  
+- **00:02:50 | Speaker 1:** Worse?  
+- **00:02:52 | Speaker 1:** Yeah.  
+- **00:02:57 | Speaker 1:** For a bit, all right.  
+- **00:03:01 | Speaker 1:** If you’re wondering about this circle: the middle is the real-time clock.  
+- **00:03:05 | Speaker 2:** Mmm.  
+- **00:03:11 | Speaker 2:** The current…  
+- **00:03:13 | Speaker 1:** Under the clock, it shows a brief description of your next activity—synced with Google Calendar or Outlook.  
+- **00:03:21 | Speaker 2:** I see.  
+- **00:03:23 | Speaker 1:** It reminds you: “You have class at 3:00 PM,” etc.  
+- **00:03:27 | Speaker 2:** Ohh.  
+- **00:03:39 | Speaker 2:** I see.  
+- **00:03:40 | Speaker 1:** The ring is an overlapping pie chart—each color is an activity: sleep, exercise, study…  
+- **00:03:51 | Speaker 2:** Uh-huh.  
+- **00:03:52 | Speaker 1:** …then meal time, and back around.  
+- **00:03:55 | Speaker 2:** I just want…  
+- **00:04:03 | Speaker 2:** So most of your time here is study and sleep.  
+- **00:04:07 | Speaker 1:** Yes—today, study is your top activity.  
+- **00:04:09 | Speaker 2:** Uh-huh.  
+- **00:04:09 | Speaker 2:** I see it.  
+- **00:04:14 | Speaker 2:** Nice, nice.  
+- **00:04:16 | Speaker 2:** So when this one is the social…  
+- **00:04:18 | Speaker 1:** That’s the leaderboard screen.  
+- **00:04:20 | Speaker 2:** All these…  
+- **00:04:24 | Speaker 1:** This is your assignment group…  
+- **00:04:26 | Speaker 2:** Ah.  
+- **00:04:27 | Speaker 1:** …where you compete with those in your group.  
+- **00:04:31 | Speaker 2:** So you compare scores.  
+- **00:04:33 | Speaker 1:** We show the champion (#1) and the last-place as motivation for both.  
+- **00:04:46 | Speaker 2:** The losers—alright.  
+- **00:04:52 | Speaker 2:** Yeah.  
+- **00:04:56 | Speaker 2:** Better.  
+- **00:05:00 | Speaker 1:** Motivation—or “I want to defend my spot.”  
+- **00:05:02 | Speaker 2:** Yeah.  
+- **00:05:04 | Speaker 2:** Yeah.  
+- **00:05:05 | Speaker 1:** You can select any friend and challenge them—Jose Mujahid will get a notification: “You’ve been challenged.”  
+- **00:05:18 | Speaker 2:** Challenge!  
+- **00:05:22 | Speaker 2:** So it’s a gamified version, yeah.  
+- **00:05:24 | Speaker 1:** Yes. We believe this is healthy competition—training discipline instead of screen addiction.  
+- **00:05:29 | Speaker 1:** Mhm.  
+- **00:05:32 | Speaker 1:** Same concept as games, but you compete in discipline.  
+- **00:05:38 | Speaker 2:** Yeah, yeah.  
+- **00:05:44 | Speaker 2:** It’s more interactive, yeah.  
+- **00:05:48 | Speaker 1:** You can even compete with family—mom, dad, siblings.  
+- **00:05:59 | Speaker 2:** Sibling, sorry.  
+- **00:06:01 | Speaker 2:** So in this one…  
+- **00:06:01 | Speaker 1:** Here’s another group…  
+- **00:06:05 | Speaker 2:** Larger groups, I see.  
+- **00:06:07 | Speaker 1:** You can also create new groups and invite via link (WhatsApp, email, etc.).  
+- **00:06:16 | Speaker 2:** Nice.  
+- **00:06:17 | Speaker 2:** Quite nice, quite organized, yeah.  
+- **00:06:20 | Speaker 2:** And this one is the hobbies.  
+- **00:06:22 | Speaker 1:** Yes—users can set a daily screen-time limit (e.g., one hour max).  
+- **00:06:38 | Speaker 2:** Yeah, all right.  
+- **00:06:40 | Speaker 1:** Once you reach the limit, the force-pause feature triggers (5 min, 10 min, or even 1 hour—user’s choice).  
+- **00:06:44 | Speaker 2:** Mhm.  
+- **00:07:00 | Speaker 1:** On the hobby screen…  
+- **00:07:01 | Speaker 2:** Ah, I see.  
+- **00:07:05 | Speaker 1:** Users choose hobbies—deep breathing, yoga, etc.—tagged by category (mindfulness, physical).  
+- **00:07:17 | Speaker 2:** I see.  
+- **00:07:27 | Speaker 2:** Nice.  
+- **00:07:29 | Speaker 2:** Yeah, yeah.  
+- **00:07:32 | Speaker 1:** You can filter or add custom hobbies. On the home screen, when you “Take a Break,” suggestions are based on your preferences.  
+- **00:07:57 | Speaker 2:** Uh, the one we set up earlier?  
+- **00:08:02 | Speaker 1:** Yes—the filtered/added hobbies.  
+- **00:08:06 | Speaker 2:** I see.  
+- **00:08:15 | Speaker 2:** Right—this is your hobbies, and this is Settings.  
+- **00:08:21 | Speaker 1:** In Settings, change your daily usage goal—2 hours, 6 hours, etc.—then save.  
+- **00:08:46 | Speaker 2:** 5 minutes (pause duration).  
+- **00:08:49 | Speaker 2:** At time-out duration before show…  
+- **00:08:54 | Speaker 2:** So this can be set per preference, right?  
+- **00:08:58 | Speaker 1:** Yes—10 minutes, etc., to help users.  
+- **00:09:06 | Speaker 1:** We want to motivate discipline without being pushy or annoying—flexibility is key.  
+- **00:09:19 | Speaker 2:** According to our needs, yeah.  
+- **00:09:21 | Speaker 2:** Yep.  
+- **00:09:23 | Speaker 2:** Can we export our data?  
+- **00:09:32 | Speaker 1:** Yes—but as an MVP, that’s not fully implemented yet.  
+- **00:09:43 | Speaker 2:** I think…  
+- **00:09:47 | Speaker 1:** In the future, yes.  
+- **00:09:49 | Speaker 2:** So this is the main screen, right?  
+- **00:09:55 | Speaker 1:** Yeah.  
+- **00:09:57 | Speaker 2:** I think it’s quite great, quite nice.  
+- **00:10:00 | Speaker 1:** How would you rate the MVP out of 10 for functionality, design, and other factors?  
+- **00:10:20 | Speaker 2:** Personally, I’d give it an 8.5. The functionality is there and it could launch as a product.  
+- **00:10:36 | Speaker 1:** Any room for improvement?  
+- **00:10:40 | Speaker 2:** Maybe different backgrounds or a dark mode for visual variety.  
+- **00:10:45 | Speaker 1:** Yeah.  
+- **00:10:48 | Speaker 2:** Functionality is all good, though.  
+- **00:10:54 | Speaker 1:** All right. Thank you for your review—I appreciate it.  
+- **00:10:56 | Speaker 2:** Yep, no problem. Thanks.  

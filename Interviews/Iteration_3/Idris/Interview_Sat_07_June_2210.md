@@ -1,0 +1,48 @@
+# Transcript: ResetZone Test Run – User5 (Idris)
+
+- **00:00:00 | Speaker 1:** Hello, my name is Idris. I’m doing an interview/test run for our app. I’m from Team Backbenchers for COMP 1100 and our MVP is called ResetZone. As a potential user, I hope you’re willing to test it and give honest feedback or suggestions for improvements.  
+- **00:00:32 | Speaker 2:** So this is the front end—the interface was…  
+- **00:00:37 | Speaker 1:** Yeah, this is more of the welcome/introduction screen.  
+- **00:00:40 | Speaker 2:** “Going to ResetZone”—helping students reclaim their time, one mindful pause at a time.  
+- **00:00:46 | Speaker 2:** My focus is digital wellness, gentle post reminders, mindful breaks—automatic scrolling factors without feeling restricted.  
+- **00:01:00 | Speaker 2:** Ready to reset?  
+- **00:01:04 | Speaker 2:** So what exactly does this do again?  
+- **00:01:07 | Speaker 1:** This app helps students control and reduce screen time, and compete with friends to see who’s more disciplined.  
+- **00:01:19 | Speaker 2:** So basically like… yeah, give me 5…  
+- **00:01:21 | Speaker 1:** We gamify this because in our prior interviews, users said games are addicting due to competition.  
+- **00:01:38 | Speaker 2:** Export data are enabled?  
+- **00:01:41 | Speaker 1:** Let’s go to your main dashboard—“Welcome back, Umar.”  
+- **00:01:49 | Speaker 2:** Five days… three. OK.  
+- **00:01:52 | Speaker 2:** Sleep, work, study, exercise.  
+- **00:01:57 | Speaker 2:** How does the app know I’m exercising?  
+- **00:02:01 | Speaker 1:** The circle here shows the real-time clock and your next scheduled activity. It syncs with Google Calendar, Outlook, or other calendar apps.  
+- **00:02:22 | Speaker 2:** Mhm.  
+- **00:02:23 | Speaker 1:** That’s how it tracks what you’re doing—e.g., class at 3:00 PM.  
+- **00:02:28 | Speaker 2:** Mm-hmm. Also includes all app usage from the phone?  
+- **00:02:33 | (no speaker):** Yeah.  
+- **00:02:35 | Speaker 1:** You can “Show All” to see every app used.  
+- **00:02:41 | Speaker 2:** I bet.  
+- **00:02:45 | Speaker 2:** Focus more…  
+- **00:02:47 | Speaker 2:** Enable focus mode for assignments or exams—you can’t open distracting apps.  
+- **00:03:11 | Speaker 2:** Makes sense?  
+- **00:03:15 | Speaker 1:** This is the statistics screen: daily data, top apps used today, weekly or monthly data—so you can compare (better or worse than last week/month).  
+- **00:03:37 | Speaker 2:** So basically…  
+- **00:03:40 | Speaker 1:** Next, the leaderboard screen—our differentiator.  
+- **00:03:54 | Speaker 1:** This is your assignment group.  
+- **00:03:58 | Speaker 2:** Hmm.  
+- **00:03:59 | Speaker 1:** You compete only with people in this group—Jose is #1, Jubei is last. We show both top and bottom to motivate both sides.  
+- **00:04:20 | Speaker 1:** Scroll down to challenge someone: click “Challenge” → “Send to Idris.” Idris will get a notification: “Omar is challenging you.”  
+- **00:04:27 | Speaker 2:** Yep.  
+- **00:04:37 | Speaker 2:** Oh.  
+- **00:04:44 | Speaker 1:** Both of you will compete on who has the least screen time.  
+- **00:04:51 | Speaker 1:** You can add a new group or compete with family members (mom, dad, siblings). Invite friends via link (WhatsApp, email).  
+- **00:05:14 | Speaker 2:** So if I enter a new name on the same phone… why doesn’t the data reset when I type “Omar”?  
+- **00:05:21 | Speaker 2:** For example, this data was saved to “Idris” on this phone, but when I put my name “Omar”…  
+- **00:05:32 | Speaker 1:** Currently it’s all pre-input data for testing core functionality. Tracking individual phone data is planned for the future.  
+- **00:06:00 | Speaker 2:** Ah, OK.  
+- **00:06:10 | Speaker 1:** But we’ve developed it to work on both Android and iOS.  
+- **00:06:17 | Speaker 2:** It’s nice.  
+- **00:06:19 | Speaker 1:** Any room for improvement? What would you rate functionality and design?  
+- **00:06:25 | Speaker 2:** The interface is great. I like the tabs/options at the bottom.  
+- **00:06:34 | Speaker 2:** For improvement, you could add more… OK. Yeah. I think that’s it.  
+- **00:06:48 | Speaker 1:** Thank you for your feedback.  
