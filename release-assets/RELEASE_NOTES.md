@@ -1,4 +1,4 @@
-# ResetZone v1.0.0 - MVP Release
+# ResetZone Iteration 3 - MVP Release
 
 **Release Date:** June 12, 2025  
 **Platform:** Cross-platform Flutter App  
@@ -9,8 +9,8 @@ This is the **Minimum Viable Product (MVP)** release of ResetZone, a digital wel
 
 ## 📱 Download
 
-- **Android:** `ResetZone-v1.0.0-debug.apk` (101MB)
-- **iOS:** `ResetZone-v1.0.0-ios.ipa` (12MB) *
+- **Android:** `ResetZone-iteration_3-debug.apk` (101MB)
+- **iOS:** `ResetZone-iteration_3-ios.ipa` (12MB) *
 
 \* *iOS version requires manual installation via Xcode or third-party tools*
 
@@ -63,13 +63,13 @@ The MVP includes realistic sample data to demonstrate all features:
 ## 🚀 Installation Instructions
 
 ### **Android (APK)**
-1. Download `ResetZone-v1.0.0-debug.apk`
+1. Download `ResetZone-iteration_3-debug.apk`
 2. Enable "Install from Unknown Sources" in Android settings
 3. Install the APK file
 4. Open ResetZone and complete onboarding
 
 ### **iOS (IPA)**
-1. Download `ResetZone-v1.0.0-ios.ipa`
+1. Download `ResetZone-iteration_3-ios.ipa`
 2. Install using Xcode, AltStore, or similar tools
 3. Trust the developer certificate in iOS settings
 4. Open ResetZone and complete onboarding
