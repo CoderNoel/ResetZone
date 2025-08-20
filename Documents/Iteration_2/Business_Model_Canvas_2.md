@@ -7,7 +7,6 @@
 ---
 
 ## 🧭 Executive Summary
-Changes test heh
 In this iteration, our team advanced from identifying the problem space to testing and validating solution concepts through direct engagement with over 20 participants. Building on our initial hypotheses, we refined our customer understanding, value propositions, and solution direction. The following Business Model Canvas presents a synthesis of our tested assumptions, interview findings, and key insights that shape the next stage of our Minimum Viable Product (MVP).
 
 This model emphasizes **personalization**, **user autonomy**, and **soft behavioral design**, grounded in real feedback from university students.
