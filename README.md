@@ -20,18 +20,6 @@
 
 ---
 
-## 📁 File Structure
-
-### [Interviews](Interviews)  
-Transcripts and notes from user interviews conducted across all three iterations.  
-Used to validate/refine hypotheses and guide MVP design.
-
-- [Iteration 1 Interviews](Interviews/Iteration_1)
-- [Iteration 2 Interviews](Interviews/Iteration_2)
-- [Iteration 3 Interviews](Interviews/Iteration_3)
-
----
-
 ### [Documents](Documents)  
 All documentation related to our business model canvas, test cards, learning cards, MVP, and hypotheses.  
 Organized into:
